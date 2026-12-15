@@ -70,8 +70,7 @@ JavaScript URLs together when changing them.
 
 ## Local Setup
 
-Use a current Node.js LTS with JSON import attributes, Wrangler, Python 3,
-and a local D1 database.
+Prerequisites are Node.js, Wrangler, Python 3, and a local D1 database.
 
 ```bash
 npx wrangler d1 migrations apply DB --local

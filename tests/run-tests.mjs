@@ -12,7 +12,7 @@ import { hasPermission } from "../functions/_lib/platform.js";
 import { onRequestGet as getAdminDashboard } from "../functions/api/admin/dashboard.js";
 import { onRequestGet as getAdminInventory } from "../functions/api/admin/inventory.js";
 import { onRequestGet as getAdminQuoteDetails } from "../functions/api/admin/quotes/[id].js";
-import { onRequestGet as getSession } from "../functions/api/auth/session.js";
+import { ApiError, errorResponse, json } from "../functions/_lib/http.js";
 import {
   normalizeInventoryText,
   parseInventoryWorkbook,
@@ -243,6 +243,14 @@ test("catalogue markup retains cached-script hooks and versions its assets toget
 });
 
 test("anonymous session probes stay private and leave the normal session endpoint protected", async () => {
+  // Pages bundles the JSON seeds used by auth. Isolate that dependency in Node.
+  const source = await readFile(new URL("../functions/api/auth/session.js", import.meta.url), "utf8");
+  const handler = source.slice(source.indexOf("export async function onRequestGet")).replace(/^export /, "");
+  const getSession = runInNewContext(handler + "\nonRequestGet", {
+    URL, json, errorResponse,
+    getSessionToken: request => request.headers.get("cookie"),
+    authenticate: async () => { throw new ApiError(401, "Sign in required", "sign_in_required"); },
+  });
   const url = "https://example.test/api/auth/session";
   const response = await getSession({ request: new Request(url + "?optional=1"), env: {} });
   assert.equal(response.status, 200);
@@ -250,10 +258,14 @@ test("anonymous session probes stay private and leave the normal session endpoin
   assert.equal(response.headers.get("set-cookie"), null);
   assert.deepEqual(await response.json(), { editor: null });
 
-  const DB = { prepare: () => ({ bind: () => ({}) }), batch: async () => [] };
-  const strict = await getSession({ request: new Request(url), env: { DB } });
-  assert.equal(strict.status, 401);
-  assert.equal((await strict.json()).code, "sign_in_required");
+  for (const request of [
+    new Request(url),
+    new Request(url + "?optional=1", { headers: { Cookie: "aztexnogaz_editor=expired" } }),
+  ]) {
+    const strict = await getSession({ request, env: {} });
+    assert.equal(strict.status, 401);
+    assert.equal((await strict.json()).code, "sign_in_required");
+  }
 });
 
 test("catalogue image variants exist for the seed and leave uploaded photo URLs intact", async () => {

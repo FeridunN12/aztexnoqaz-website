@@ -1,6 +1,6 @@
-import initialProducts from "../../data/products.json" with { type: "json" };
-import initialProductTranslations from "../../data/product-translations.json" with { type: "json" };
-import azerbaijaniProductCorrections from "../../data/product-az-corrections.json" with { type: "json" };
+import initialProducts from "../../data/products.json";
+import initialProductTranslations from "../../data/product-translations.json";
+import azerbaijaniProductCorrections from "../../data/product-az-corrections.json";
 import { availabilityFor } from "./inventory.js";
 import { ensurePlatformSchema } from "./platform.js";
 
