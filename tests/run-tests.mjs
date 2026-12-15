@@ -335,6 +335,29 @@ test("interior controls stay confined to the three documented conceptual studies
   }
 });
 
+test("late catalogue rendering restores a gallery link without overriding user input or history", async () => {
+  const source = await readFile(new URL("../script.js", import.meta.url), "utf8");
+  const code = source.slice(source.indexOf("function trackSectionLink()"), source.indexOf("async function initializeSite()"));
+  const window = new EventTarget();
+  const location = { hash: "#scroll-sequence" };
+  let visits = 0;
+  const gallery = { matches: () => true, scrollIntoView: () => visits++ };
+  const document = { getElementById: id => id === "scroll-sequence" ? gallery : null, querySelector: () => null };
+  const navigation = { type: "navigate" };
+  const performance = { getEntriesByType: () => [navigation] };
+  const track = runInNewContext(code + "trackSectionLink", { window, location, document, performance, AbortController });
+  track()();
+  assert.equal(visits, 1);
+  for (const input of ["wheel", "pointerdown", "keydown"]) {
+    const align = track();
+    window.dispatchEvent(new Event(input));
+    align();
+  }
+  navigation.type = "back_forward";
+  track()();
+  assert.equal(visits, 1);
+});
+
 test("optional staff requests and missing report labels cannot block catalogue rendering", async () => {
   const source = await readFile(new URL("../script.js", import.meta.url), "utf8");
   const initialization = source.slice(source.indexOf("async function initializeSite()"));

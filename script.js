@@ -1975,7 +1975,28 @@ function handleUrlState() {
 
 window.addEventListener("popstate", handleUrlState);
 
+// A direct link can land before the cards above it have a height. Remember
+// the requested section until the first catalogue render, unless the visitor
+// has since started navigating elsewhere or is restoring browser history.
+function trackSectionLink() {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const section = () => document.getElementById(location.hash.slice(1));
+  let target = performance.getEntriesByType("navigation")[0]?.type === "navigate" ? section() : null;
+  for (const event of ["pointerdown", "wheel", "keydown"]) {
+    window.addEventListener(event, () => { target = null; }, { passive: true, signal });
+  }
+  window.addEventListener("hashchange", () => { target = section(); }, { signal });
+  return () => {
+    controller.abort();
+    if (target && target === section() && target.matches("main > section") && !document.querySelector("dialog[open]")) {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  };
+}
+
 async function initializeSite() {
+  const alignSection = trackSectionLink();
   try {
     await loadProducts();
   } catch (error) {
@@ -1983,6 +2004,7 @@ async function initializeSite() {
     count.textContent = t("Catalog unavailable");
     grid.innerHTML = `<p class="catalog-error">${escapeHtml(error.message)}</p>`;
     refreshIcons();
+    alignSection();
     return;
   }
   // Render the catalogue before optional session, statistics, or staff requests.
@@ -1993,6 +2015,7 @@ async function initializeSite() {
   updateCatalogFacts();
   handleUrlState();
   refreshIcons();
+  alignSection();
   void checkEditorSession();
 }
 

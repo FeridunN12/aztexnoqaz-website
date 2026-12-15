@@ -16,6 +16,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+/* Avoid a pending smooth scroll overriding the final section position. */
+html:has(#product-grid[aria-busy="true"]) { scroll-behavior: auto; }
 html:has(.editor-mode) { scroll-padding-top: calc(var(--nav-height) + 64px); }
 body { margin: 0; color: var(--ink); background: white; font: 500 1rem/1.6 var(--font); }
 body.modal-open { overflow: hidden; }
