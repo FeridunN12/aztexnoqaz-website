@@ -18,6 +18,18 @@
   // Active values are ordered as Azerbaijani, English, Turkish, Russian, Georgian.
   const rows = {
     "Industrial equipment": ["Sənaye avadanlıqları", "Industrial equipment", "Endüstriyel ekipman", "Промышленное оборудование", "სამრეწველო აღჭურვილობა"],
+    "Interior": ["Daxili görünüş", "Interior", "İç görünüm", "Внутренний вид", "შიდა ხედი"],
+    "Our Tools": ["Avadanlıqlarımız", "Our Tools", "Ekipmanlarımız", "Наши инструменты", "ჩვენი ხელსაწყოები"],
+    "Rotate left": ["Sola çevir", "Rotate left", "Sola döndür", "Повернуть влево", "მარცხნივ მობრუნება"],
+    "Rotate right": ["Sağa çevir", "Rotate right", "Sağa döndür", "Повернуть вправо", "მარჯვნივ მობრუნება"],
+    "Zoom in": ["Yaxınlaşdır", "Zoom in", "Yakınlaştır", "Приблизить", "გადიდება"],
+    "Zoom out": ["Uzaqlaşdır", "Zoom out", "Uzaklaştır", "Отдалить", "დაპატარავება"],
+    "Reset view": ["İlkin görünüş", "Reset view", "Görünümü sıfırla", "Сбросить вид", "ხედის აღდგენა"],
+    "Close-up": ["Yaxından bax", "Close-up", "Yakın plan", "Крупный план", "ახლო ხედი"],
+    "Enlarge view": ["Görünüşü böyüt", "Enlarge view", "Görünümü genişlet", "Развернуть", "ხედის გაფართოება"],
+    "Drag to rotate": ["Çevirmək üçün dartın", "Drag to rotate", "Döndürmek için sürükleyin", "Потяните для вращения", "გადაათრიეთ მოსაბრუნებლად"],
+    "Drag to move": ["Sürüşdürmək üçün dartın", "Drag to move", "Taşımak için sürükleyin", "Потяните для перемещения", "გადაათრიეთ გადასაადგილებლად"],
+    "Close": ["Bağla", "Close", "Kapat", "Закрыть", "დახურვა"],
     "3D showcase": ["3D təqdimat", "3D showcase", "3D sunum", "3D-обзор", "3D დათვალიერება"],
     "Previous slide": ["Əvvəlki slayd", "Previous slide", "Önceki slayt", "Предыдущий слайд", "წინა სლაიდი"],
     "Next slide": ["Növbəti slayd", "Next slide", "Sonraki slayt", "Следующий слайд", "შემდეგი სლაიდი"],

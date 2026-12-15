@@ -284,13 +284,54 @@ test("catalogue image variants exist for the seed and leave uploaded photo URLs 
   assert.equal(imageFor(upload, true), upload);
 });
 
-test("each 3D chapter has a WebP view for reduced motion and unavailable WebGL", async () => {
+test("Our Tools links all six chapters to the supplied GLB, thumbnails and accessible stills", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
+  const glb = await readFile(new URL("../assets/3d/aztexnoqaz-six-product-studies.glb", import.meta.url));
+  assert.equal(glb.toString("ascii", 0, 4), "glTF");
+  const manifest = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
+  const roots = manifest.scenes[manifest.scene].nodes.map(id => manifest.nodes[id].name);
+  const models = runInNewContext(viewer.slice(viewer.indexOf("const chapters ="), viewer.indexOf("const copy =")) + "chapters");
   const chapters = [...html.matchAll(/data-chapter="(\d+)"/g)].map(match => Number(match[1]));
+  assert.match(html, /id="film-heading">Our Tools<\/h2>/);
+  assert.equal(models.length, 6);
   assert.deepEqual(chapters, [0, 1, 2, 3, 4, 5]);
+  const copy = runInNewContext(viewer.slice(viewer.indexOf("const copy ="), viewer.indexOf("const languageCopy =")) + "copy");
+  for (const language of ["az", "en", "tr", "ru", "ka"]) {
+    const { outside, inside, keys } = copy[language];
+    assert.equal(outside.length, models.length);
+    assert.equal(inside.length, models.filter(model => model.mode !== "exterior").length);
+    assert.ok([...outside, ...inside, keys].every(text => text.trim().length > 0));
+  }
   for (const index of chapters) {
-    const poster = await readFile(new URL(`../assets/3d/chapter-${index + 1}.webp`, import.meta.url));
-    assert.equal(detectImageType(poster), "image/webp");
+    const model = models[index];
+    assert.ok(roots.includes(model.key), model.key);
+    const variants = ["chapter", "thumb"];
+    if (model.mode !== "exterior") variants.push("interior");
+    for (const variant of variants) {
+      const path = `../assets/3d/${variant}-${index + 1}.webp`;
+      assert.equal(detectImageType(await readFile(new URL(path, import.meta.url))), "image/webp", path);
+    }
+  }
+  const version = html.match(/hero-3d\.js\?v=([^"]+)/)[1];
+  assert.ok(viewer.includes(`product-studio.js?v=${version}`));
+});
+
+test("interior controls stay confined to the three documented conceptual studies", async () => {
+  const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
+  const code = viewer.slice(viewer.indexOf("function showingInterior()"), viewer.indexOf("function syncInterior()"));
+  const list = viewer.slice(viewer.indexOf("const chapters ="), viewer.indexOf("const copy ="));
+  const inside = runInNewContext(list + code + `
+    let activeChapter, progress;
+    (index, local) => {
+      activeChapter = index;
+      progress = (index + local) / chapters.length;
+      return showingInterior();
+    }`);
+  for (let index = 0; index < 6; index++) {
+    assert.equal(inside(index, 0), false);
+    assert.equal(inside(index, 0.61), index < 3);
+    assert.equal(inside(index, 0.99), false);
   }
 });
 

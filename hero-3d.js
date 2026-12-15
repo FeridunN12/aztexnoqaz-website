@@ -8,63 +8,107 @@ const status = document.querySelector("#viewer-status");
 const chapterButtons = [...document.querySelectorAll("[data-chapter]")];
 const t = key => window.AzTexnoI18n?.t(key) || key;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const smallScreen = window.matchMedia("(max-width: 700px)");
 const reviewOptions = new URLSearchParams(location.search);
 const forceStatic = reviewOptions.get('motion') === 'static';
 
 const chapters = [
-  { key: "ESKA_ERG_H1", title: "ESKA ERG-H1", detail: "Təzyiq tənzimlənməsi", status: "KONSEPTUAL KƏSİK · RƏSMİ SXEMƏ ƏSASLANIR", mode: "section" },
-  { key: "PLUM_MACBAT_5", title: "PLUM MacBAT 5", detail: "Həcm korrektorı · qapaq və daxili elektronika", status: "ED.25 · DAXİLİ GÖРÜNÜŞ · CAD DEYİL", mode: "lid" },
-  { key: "HONEYWELL_ELSTER_EK280", title: "ELSTER EK280", detail: "Həcm korrektorı · batareya və terminal lövhəsi", status: "RƏSMİ TƏLİMAT · ŞƏKİL 8 / 30", mode: "case" },
-  { key: "ESKA_EGV1025_REFERENCE", title: "ESKA EGV", detail: "Avtomatik bağlama klapanı · xarici görünüş", status: "KONSEPTUAL XARİCİ FORMA · VARİANT TƏSDİQLƏNMƏYİB", mode: "exterior" },
-  { key: "BROEN_BALLOMAX_REFERENCE", title: "BROEN Ballomax · DN65", detail: "BBM60461 · 8600416065 010", status: "İSTEHSALÇININ STEP MODELİ · XARİCİ GÖRÜNÜŞ", mode: "exterior" },
-  { key: "NATEK_AG4TC_CATALOG_REFERENCE", title: "NATEK AG4TC", detail: "Membranlı qaz sayğacı · xarici görünüş", status: "XARİCİ GÖRÜNÜŞ · AG4TC VARİANTI DƏQİQLƏŞMƏYİB", mode: "exterior" }
+  { key: "ESKA_ERG_H1", title: "ESKA ERG-H1", mode: "section", angle: -.44, pitch: .31 },
+  { key: "PLUM_MACBAT_5", title: "PLUM MacBAT 5", mode: "lid", angle: .39, pitch: .17 },
+  { key: "HONEYWELL_ELSTER_EK280", title: "ELSTER EK280", mode: "case", angle: .40, pitch: .21 },
+  { key: "ESKA_EGV1025_REFERENCE", title: "ESKA EGV", mode: "exterior", angle: .34, pitch: .37 },
+  { key: "BROEN_BALLOMAX_REFERENCE", title: "BROEN Ballomax · DN65", mode: "exterior", angle: -.57, pitch: .33 },
+  { key: "NATEK_AG4TC_CATALOG_REFERENCE", title: "NATEK AG4TC", mode: "exterior", angle: .41, pitch: .24 }
 ];
 
 const copy = {
   az: {
+    outside: [
+      "Dairəvi gövdə, qırmızı qapaq və ön tərəfdə qızılı rəngli birləşmə.",
+      "Qara ön panel, ekran və altı düymə.",
+      "Enli ekran, dairəvi optik port və dörd ox düyməsi.",
+      "İki flanş arasında yumru gövdə və üstündə qara ESKA bloku.",
+      "İki flanşlı gövdə və uzun qara dəstək.",
+      "Üstdə iki birləşmə və qara-qırmızı barabanlı sayğac pəncərəsi."
+    ],
+    inside: ["Şərti kəsikdə yay və ştok görünür.", "Şərti daxili görünüşdə batareyalar və klemmlər görünür.", "Şərti görünüşdə qapaq sağda, elektron lövhə soldadır."],
+    keys: "Görünüşü dəyişmək üçün ox düymələrindən, miqyas üçün + və −, ilkin görünüş üçün Home düyməsindən istifadə edin.",
     details: ["Qaz təzyiq tənzimləyicisi", "Həcm korrektorı", "Həcm korrektorı", "Avtomatik bağlama klapanı", "Kürəvi klapan · DN65", "Membranlı qaz sayğacı"],
     conceptual: "KONSEPTUAL DAXİLİ GÖRÜNÜŞ · İSTEHSALÇI CAD MODELİ DEYİL",
-    exterior: "XARİCİ FORMA ÜZRƏ VİZUAL TƏDQİQAT",
+    exterior: "XARİCİ GÖRÜNÜŞ · VARİANT TƏSDİQLƏNMƏYİB",
     cad: "İSTEHSALÇININ STEP MODELİ · XARİCİ FORMA",
     scroll: "Sürüşdürmə rejimini aç", static: "HƏRƏKƏTSİZ BAXIŞ",
-    heading: "Altı məhsul üzrə 3D baxış",
     description: "Quruluşuna baxmaq üçün məhsul seçin. Daxili görünüşlər konseptual təsvirlərdir.",
     evidence: "Texniki mənbələr və məhdudiyyətlər"
   },
   en: {
+    outside: [
+      "Round housing with a red cap and a gold-coloured front connection.",
+      "Black faceplate with a display and six keys.",
+      "Wide display, circular optical port and four arrow keys.",
+      "Rounded body between two flanges with a black ESKA unit on top.",
+      "Two flanged ends and a long black lever above the body.",
+      "Two connections above a meter window with black and red wheels."
+    ],
+    inside: ["Conceptual cutaway showing the spring and stem.", "Conceptual interior showing batteries and terminals.", "Conceptual view with the cover to the right of the circuit board."],
+    keys: "Use arrow keys to adjust the view, + and − to zoom, and Home to reset.",
     details: ["Gas pressure regulator", "Volume corrector", "Volume corrector", "Automatic shut-off valve", "Ball valve · DN65", "Diaphragm gas meter"],
     conceptual: "CONCEPTUAL INTERIOR · NOT MANUFACTURER CAD",
-    exterior: "EXTERIOR VISUAL STUDY", cad: "MANUFACTURER STEP MODEL · EXTERIOR",
+    exterior: "EXTERIOR STUDY · VARIANT UNCONFIRMED", cad: "MANUFACTURER STEP MODEL · EXTERIOR",
     scroll: "Enable scroll mode", static: "STATIC VIEW",
-    heading: "Six 3D product studies",
     description: "Select a product to inspect its design. Interior views are conceptual illustrations.",
     evidence: "Engineering sources and limitations"
   },
   tr: {
+    outside: [
+      "Yuvarlak gövde, kırmızı kapak ve önde altın renkli bağlantı.",
+      "Siyah ön panelde ekran ve altı tuş.",
+      "Geniş ekran, yuvarlak optik bağlantı noktası ve dört yön tuşu.",
+      "İki flanş arasında yuvarlak gövde ve üstünde siyah ESKA ünitesi.",
+      "İki flanşlı gövde ve üzerinde uzun siyah kol.",
+      "Siyah ve kırmızı tamburlu sayaç penceresinin üzerinde iki bağlantı."
+    ],
+    inside: ["Temsili kesitte yay ve mil görülüyor.", "Temsili iç görünümde piller ve klemensler görülüyor.", "Temsili görünümde kapak devre kartının sağında."],
+    keys: "Görünümü ayarlamak için ok tuşlarını, yakınlaştırıp uzaklaştırmak için + ve −, sıfırlamak için Home tuşunu kullanın.",
     details: ["Gaz basınç regülatörü", "Hacim düzeltici", "Hacim düzeltici", "Otomatik kapatma vanası", "Küresel vana · DN65", "Diyaframlı gaz sayacı"],
     conceptual: "KAVRAMSAL İÇ GÖRÜNÜM · ÜRETİCİ CAD MODELİ DEĞİL",
-    exterior: "DIŞ GÖRÜNÜM ÇALIŞMASI", cad: "ÜRETİCİ STEP MODELİ · DIŞ GÖRÜNÜM",
+    exterior: "DIŞ GÖRÜNÜM · VARYANT DOĞRULANMADI", cad: "ÜRETİCİ STEP MODELİ · DIŞ GÖRÜNÜM",
     scroll: "Kaydırma modunu aç", static: "SABİT GÖRÜNÜM",
-    heading: "Altı 3D ürün çalışması",
     description: "Tasarımını incelemek için bir ürün seçin. İç görünümler temsili çizimlerdir.",
     evidence: "Teknik kaynaklar ve sınırlamalar"
   },
   ru: {
+    outside: [
+      "Круглый корпус с красным колпачком и золотистым патрубком спереди.",
+      "Чёрная передняя панель с экраном и шестью клавишами.",
+      "Широкий экран, круглый оптический порт и четыре клавиши со стрелками.",
+      "Округлый корпус между двумя фланцами, сверху чёрный блок ESKA.",
+      "Два фланца и длинная чёрная рукоятка над корпусом.",
+      "Два патрубка над окошком счётчика с чёрными и красными барабанами."
+    ],
+    inside: ["На схематическом разрезе видны пружина и шток.", "Внутри схематически показаны батареи и клеммы.", "На схеме крышка расположена справа от печатной платы."],
+    keys: "Меняйте ракурс или положение стрелками, масштаб клавишами + и −. Home возвращает исходный вид.",
     details: ["Регулятор давления газа", "Корректор объёма", "Корректор объёма", "Автоматический запорный клапан", "Шаровой кран · DN65", "Мембранный счётчик газа"],
     conceptual: "КОНЦЕПТУАЛЬНЫЙ РАЗРЕЗ · НЕ CAD ПРОИЗВОДИТЕЛЯ",
-    exterior: "ВИЗУАЛИЗАЦИЯ ВНЕШНЕГО ВИДА", cad: "STEP-МОДЕЛЬ ПРОИЗВОДИТЕЛЯ · ВНЕШНИЙ ВИД",
+    exterior: "ВНЕШНИЙ ВИД · ВАРИАНТ НЕ ПОДТВЕРЖДЁН", cad: "STEP-МОДЕЛЬ ПРОИЗВОДИТЕЛЯ · ВНЕШНИЙ ВИД",
     scroll: "Включить прокрутку", static: "СТАТИЧНЫЙ ВИД",
-    heading: "Шесть 3D-моделей продукции",
     description: "Выберите изделие, чтобы изучить его конструкцию. Внутреннее устройство показано схематично.",
     evidence: "Технические источники и ограничения"
   },
   ka: {
+    outside: [
+      "მრგვალი კორპუსი წითელი თავსახურით და წინ ოქროსფერი შეერთებით.",
+      "შავი წინა პანელი ეკრანით და ექვსი ღილაკით.",
+      "ფართო ეკრანი, მრგვალი ოპტიკური პორტი და ოთხი ისრიანი ღილაკი.",
+      "მომრგვალებული კორპუსი ორ მილტუჩს შორის, ზემოთ შავი ESKA ბლოკით.",
+      "ორი მილტუჩი და გრძელი შავი ბერკეტი კორპუსის ზემოთ.",
+      "ორი შეერთება მრიცხველის ფანჯრის ზემოთ. ფანჯარაში შავი და წითელი დოლურებია."
+    ],
+    inside: ["სქემატურ ჭრილში ჩანს ზამბარა და ღერო.", "შიდა ხედზე სქემატურად ნაჩვენებია ელემენტები და კონტაქტები.", "სქემაზე თავსახური ელექტრონული დაფის მარჯვნივაა."],
+    keys: "ხედის შესაცვლელად გამოიყენეთ ისრები, მასშტაბისთვის + და −, საწყის ხედზე დასაბრუნებლად Home.",
     details: ["გაზის წნევის რეგულატორი", "მოცულობის კორექტორი", "მოცულობის კორექტორი", "ავტომატური ჩამკეტი სარქველი", "ბურთულიანი სარქველი · DN65", "მემბრანული გაზის მრიცხველი"],
     conceptual: "კონცეპტუალური შიდა ხედი · არაა მწარმოებლის CAD",
-    exterior: "გარე ფორმის ვიზუალური კვლევა", cad: "მწარმოებლის STEP მოდელი · გარე ფორმა",
+    exterior: "გარე ხედი · ვარიანტი დაუდასტურებელია", cad: "მწარმოებლის STEP მოდელი · გარე ფორმა",
     scroll: "გადახვევის ჩართვა", static: "სტატიკური ხედი",
-    heading: "ექვსი პროდუქტის 3D მიმოხილვა",
     description: "კონსტრუქციის სანახავად აირჩიეთ პროდუქტი. შიდა ხედები სქემატური ილუსტრაციებია.",
     evidence: "ტექნიკური წყაროები და შეზღუდვები"
   }
@@ -78,7 +122,8 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-let renderer, scene, camera, pmrem;
+let THREE, renderer, scene, camera, studio, lastPose;
+const view = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0 };
 let loaded = false;
 let scheduled = false;
 let raf = 0;
@@ -87,12 +132,15 @@ let lastTriangles = 0;
 const frameTimes = [];
 const groups = [];
 const hooks = new Map();
-let baseTransforms = new WeakMap();
+const baseTransforms = new WeakMap();
 
 let scrolling = false;
 let staticView = false;
 let webglUnavailable = reviewOptions.get("webgl") === "off" || forceStatic;
 let started = false;
+let nearGallery = false;
+let moving = false;
+let settleTimer;
 let activeChapter = -1;
 
 function progressRange() {
@@ -132,28 +180,21 @@ function setTransform(object, { position, rotation, scale } = {}) {
 }
 
 function cacheHooks(root) {
-  const get = (name) => root.getObjectByName(name);
-  const sectionInternals = [];
-  root.traverse((object) => {
-    if (object.name.startsWith("ERG_SECTION ")) {
-      object.visible = false;
-      sectionInternals.push(object);
-    }
+  // The glTF loader normalizes spaces in node names. Use the original names
+  // from the file so the conceptual internals only appear during the cutaway.
+  const parts = new Map(), sectionInternals = [];
+  root.traverse(object => {
+    const name = object.userData.name || object.name;
+    parts.set(name, object);
+    if (name.startsWith("ERG_SECTION ")) sectionInternals.push(object);
   });
   hooks.set(root.userData.chapterIndex, {
-    sectionAssembly: get('ERG_SECTION_FRONT_ASSEMBLY'),
-    sectionLower: get("ERG_SECTION_FRONT_LOWER"),
-    sectionChamber: get("ERG_SECTION_FRONT_CHAMBER"),
-    sectionBonnet: get("ERG_SECTION_FRONT_BONNET"),
-    topCap: get("ERG upper adjustment lid"),
-    macbatHinge: get("MACBAT_HINGE"),
-    ekCover: get("EK280_COVER"),
-    broenHandle: get("BROEN_HANDLE"),
-    ekFasteners: [...Array(4)].map((_, i) => get(`EK280 cover fastener ${i + 1}`)),
-    ergSpring: get("ERG_SECTION main spring"),
+    sectionAssembly: parts.get("ERG_SECTION_FRONT_ASSEMBLY"),
+    macbatHinge: parts.get("MACBAT_HINGE"),
+    ekCover: parts.get("EK280_COVER"),
+    ekFasteners: Array.from({ length: 4 }, (_, i) => parts.get("EK280 cover fastener " + (i + 1))),
     sectionInternals
   });
-  for (const object of hooks.get(root.userData.chapterIndex).ekFasteners) saveBase(object);
 }
 
 function setLabel(index) {
@@ -166,8 +207,14 @@ function setLabel(index) {
   $("#caption-status").textContent = chapter.mode === "exterior" ? (index === 4 ? localized.cad : localized.exterior) : localized.conceptual;
   chapterButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   timeline.setAttribute("aria-valuetext", chapter.title);
-  if (!loaded || staticView) poster.src = `assets/3d/chapter-${index + 1}.webp`;
+  if (index !== activeChapter) centerView();
   activeChapter = index;
+  syncInterior();
+  if (nearGallery && (!loaded || staticView)) {
+    const variant = showingInterior() ? "interior" : "chapter";
+    poster.src = "assets/3d/" + variant + "-" + (index + 1) + ".webp?v=2";
+  }
+  updateControls();
 }
 
 function localizeControls() {
@@ -178,61 +225,111 @@ function localizeControls() {
 
 function localizePanel() {
   const localized = languageCopy();
-  $("#film-heading").textContent = localized.heading;
+  $("#film-heading").textContent = t("Our Tools");
   $("#film-description").textContent = localized.description;
   $("#evidence-link").textContent = localized.evidence;
+  $("#model-keys").textContent = localized.keys;
   setLabel(Math.min(chapters.length - 1, Math.floor(progress * chapters.length)));
   localizeControls();
 }
 
-function animateChapter(index, local) {
-  const chapter = chapters[index];
-  const root = groups[index];
-  const h = hooks.get(index) || {};
-  if (!root) return;
-  const orbit = Math.sin(local * Math.PI * 2) * 0.14;
-  root.rotation.y = orbit;
-  root.rotation.x = Math.sin(local * Math.PI) * 0.018;
+// Fit against surface vertices, not a cube around the asset. This keeps round
+// castings and long handles large without clipping them on a narrow phone.
+function sampleSurfaces(root) {
+  const samples = [];
+  root.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const positions = mesh.geometry.attributes.position;
+    const points = [];
+    const step = Math.max(1, Math.floor(positions.count / 180));
+    for (let i = 0; i < positions.count; i += step) {
+      points.push(new THREE.Vector3().fromBufferAttribute(positions, i));
+    }
+    samples.push({ mesh, points });
+  });
+  return samples;
+}
 
-  // The ESKA opening reveals only parts and placement visible in ESKA's official
-  // cross-section drawing. The cut halves move out of the exact reverse path.
-  const open = smooth(.32, .54, local) * (1 - smooth(.78, .94, local));
-  root.scale.setScalar(index === 1 ? 1 - open * (smallScreen.matches ? .42 : .36) : index === 2 ? 1 - open * .39 : 1);
-  root.position.x = index === 1 ? (smallScreen.matches ? .90 : .53) * open : index === 2 ? -.62 * open : -.10;
-  if (chapter.mode === "section") {
-    h.sectionInternals?.forEach((object) => { object.visible = open > .035; });
-    setTransform(h.sectionAssembly, { position: [.86 * open, 0, .28 * open] });
-  } else if (chapter.mode === "lid") {
-    // Manufacturer interior drawing identifies the display/keyboard in the cover,
-    // three main batteries and terminal/connectivity groups in the base.
+function frameModel(index, open, azimuth, elevation) {
+  const holder = groups[index];
+  const pose = index + "/" + open;
+  if (pose !== lastPose) {
+    holder.updateMatrixWorld(true);
+    lastPose = pose;
+  }
+  const front = new THREE.Vector3().setFromSphericalCoords(1, Math.PI / 2 - elevation, azimuth);
+  const right = new THREE.Vector3().crossVectors(camera.up, front).normalize();
+  const up = new THREE.Vector3().crossVectors(front, right);
+  const tanY = Math.tan(camera.fov * Math.PI / 360);
+  const tanX = tanY * camera.aspect;
+  const point = new THREE.Vector3();
+  const padding = index === 4 ? 0.88 : 0.835;
+  let left = Infinity, bottom = Infinity, back = Infinity;
+  let top = -Infinity, edge = -Infinity, near = -Infinity;
+  let floor = Infinity;
+  for (const { mesh, points } of holder.userData.samples) {
+    if (!mesh.visible) continue;
+    for (const v of points) {
+      point.copy(v).applyMatrix4(mesh.matrixWorld);
+      const x = point.dot(right), y = point.dot(up), z = point.dot(front);
+      floor = Math.min(floor, point.y);
+      left = Math.min(left, x - z * tanX * padding);
+      edge = Math.max(edge, x + z * tanX * padding);
+      bottom = Math.min(bottom, y - z * tanY * padding);
+      top = Math.max(top, y + z * tanY * padding);
+      back = Math.min(back, z);
+      near = Math.max(near, z);
+    }
+  }
+  const distance = Math.max((edge-left)/tanX, (top-bottom)/tanY) / (2 * padding);
+  const center = right.multiplyScalar((edge + left) * 0.5).addScaledVector(up, (top + bottom) * 0.5);
+  camera.position.copy(center).addScaledVector(front, distance);
+  camera.near = Math.max(0.1, distance - near - 0.5);
+  camera.far = distance - back + 0.5;
+  camera.lookAt(center);
+  camera.zoom = view.zoom;
+  camera.updateProjectionMatrix();
+  // Pan in image space to let a close-up reach the edges of a model.
+  camera.projectionMatrix.elements[8] = -view.x;
+  camera.projectionMatrix.elements[9] = -view.y;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  return studio.render(scene, camera, floor, pose);
+}
+
+function animateChapter(index, local) {
+  const h = hooks.get(index);
+  const open = index < 3 ? smooth(.32, .54, local) * (1 - smooth(.78, .94, local)) : 0;
+  if (index === 0) {
+    h.sectionInternals.forEach(object => { object.visible = open > .035; });
+    setTransform(h.sectionAssembly, { position: [.96 * open, 0, .28 * open] });
+  } else if (index === 1) {
     setTransform(h.macbatHinge, { rotation: [0, -2.70 * open, 0] });
-  } else if (chapter.mode === "case") {
-    // The official instructions identify four cover screws. Release them first,
-    // then move the plate diagonally out of the inspection window.
+  } else if (index === 2) {
     h.ekFasteners.forEach((object, i) => setTransform(object, {
       position: [0, 0, (.045 + (i % 2) * .012) * open],
       rotation: [0, Math.PI * 2.15 * open, 0]
     }));
     setTransform(h.ekCover, { position: [1.95 * open, 0, .34 * open], rotation: [0, -.20 * open, 0] });
   }
-
-  // Exterior-only products receive a deliberate camera reveal, not invented internals.
-  const focus = Math.sin(local * Math.PI * 2) * (chapter.mode === "exterior" ? .24 : .11);
-  const detailPush = smooth(.17, .38, local) * (1 - smooth(.72, .93, local));
-  const angle = (.34 + focus) * (1 - open * .72);
-  const radius = (smallScreen.matches ? 9.15 : 7.6) - detailPush * .24;
-  camera.position.set(Math.sin(angle) * radius, 1.35 + .08 * Math.sin(local * Math.PI), Math.cos(angle) * radius);
-  camera.lookAt(0, .04, 0);
+  const angle = chapters[index].angle + Math.sin(local * Math.PI * 2) * (index < 3 ? 0.16 : 0.41);
+  const yaw = angle * (1 - open * 0.81) + view.yaw;
+  const pitch = clamp(chapters[index].pitch - open * 0.11 + view.pitch, 0.05, 1.12);
+  return frameModel(index, open, yaw, pitch);
 }
 
 function updateScene() {
   scheduled = false;
   if (!renderer || !loaded || document.hidden || staticView) return;
   progress = getProgress();
-  renderAt(progress);
+  try {
+    renderAt(progress);
+  } catch (error) {
+    usePosters();
+    console.warn("Using stills because WebGL rendering failed.", error);
+  }
 }
 
-function renderAt(value, targetRenderer = renderer) {
+function renderAt(value) {
   progress = clamp(value);
   const q = progress * chapters.length;
   let active = Math.min(chapters.length - 1, Math.floor(q + 0.00001));
@@ -242,14 +339,13 @@ function renderAt(value, targetRenderer = renderer) {
   if (progress >= 0.99999) { active = chapters.length - 1; local = 1; }
   if (active !== activeChapter) setLabel(active);
   groups.forEach((group, i) => { group.visible = i === active; });
-  // Keep the model visible even if the user stops exactly on a chapter boundary.
-  animateChapter(active, local);
   timeline.value = String(progress);
+  timeline.style.setProperty("--progress", progress * 100 + "%");
+  syncInterior();
   const start = performance.now();
-  targetRenderer.render(scene, camera);
+  lastTriangles = animateChapter(active, local);
   frameTimes.push(performance.now()-start);
-  if(frameTimes.length>180) frameTimes.shift();
-  lastTriangles = targetRenderer.info.render.triangles;
+  if (frameTimes.length > 180) frameTimes.shift();
   stage.dataset.chapter = String(active + 1);
   stage.dataset.localProgress = local.toFixed(4);
   stage.dataset.progress = progress.toFixed(6);
@@ -264,130 +360,54 @@ function invalidate() {
   raf = requestAnimationFrame(updateScene);
 }
 
-function resize() {
-  if (!renderer || !camera) return;
-  groups.forEach((holder, index) => {
-    const source = holder.children[0];
-    const center = holder.userData.center;
-    const maxDimension = holder.userData.maxDimension;
-    if (!source || !center || !maxDimension) return;
-    const fit = productFitLimit(index) / maxDimension;
-    source.scale.setScalar(fit);
-    source.position.set(-center.x * fit, -center.y * fit, -center.z * fit);
-  });
-  const width = Math.max(1, canvas.clientWidth);
-  const height = Math.max(1, canvas.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, smallScreen.matches ? 1 : 1.1));
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+// Render fewer pixels during continuous pointer, range and scroll input.
+// Only one full-resolution frame is needed when movement stops.
+function previewMovement() {
+  if (!loaded || staticView) return;
+  if (!moving) {
+    moving = true;
+    resize();
+  }
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    moving = false;
+    resize();
+  }, 160);
   invalidate();
 }
 
-function productFitLimit(index) {
-  if (smallScreen.matches) {
-    const mobileScale = Math.min(1, Math.max(.82, window.innerWidth / 390));
-    return [2.95, 2.75, 2.68, 2.50, 2.72, 2.77][index] * mobileScale;
-  }
-  // Wide valves need more room beside the unchanged headline at tablet widths.
-  if (window.innerWidth <= 1100) return [2.70, 2.70, 2.60, 2.55, 2.25, 2.50][index];
-  if (window.innerWidth <= 1400) return [2.80, 2.70, 2.62, 2.50, 2.45, 2.45][index];
-  return 2.95;
-}
-
-function addGrainTexture(THREE) {
-  const size = 128;
-  const grain = document.createElement("canvas");
-  grain.width = grain.height = size;
-  const context = grain.getContext("2d", { willReadFrequently: true });
-  const image = context.createImageData(size, size);
-  let seed = 21421;
-  for (let i = 0; i < image.data.length; i += 4) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    const value = 105 + (seed % 48);
-    image.data[i] = value; image.data[i + 1] = value; image.data[i + 2] = value; image.data[i + 3] = 255;
-  }
-  context.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(grain);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(4, 4);
-  return texture;
-}
-
-function styleProduct(root, grain) {
-  root.traverse((object) => {
-    if (!object.isMesh) return;
-    object.castShadow = true;
-    object.receiveShadow = true;
-    object.material = Array.isArray(object.material) ? object.material.map((m) => m.clone()) : object.material.clone();
-    const materials = Array.isArray(object.material) ? object.material : [object.material];
-    for (const mat of materials) {
-      const label = (mat.name || "").toLowerCase();
-      mat.bumpMap = grain;
-      mat.bumpScale = label.includes("graphite") || label.includes("polymer") ? .0015 : label.includes("powder") ? .004 : .0025;
-      if (label.includes("powder") || label.includes("coated")) mat.roughness = Math.max(.55, mat.roughness || .55);
-      if (label.includes("satin") || label.includes("zinc") || label.includes("steel")) mat.roughness = Math.max(.39, mat.roughness || .4);
-      mat.needsUpdate = true;
-      // Object-space microtexture also works on CAD faces without UVs.
-      if (!label.includes('glass') && !label.includes('lcd')) {
-        mat.onBeforeCompile = shader => {
-          shader.vertexShader = 'varying vec3 vSurfacePoint;\n' + shader.vertexShader;
-          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurfacePoint = position;');
-          shader.fragmentShader = 'varying vec3 vSurfacePoint;\n' + shader.fragmentShader;
-          shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat grain = fract(sin(dot(floor(vSurfacePoint * 360.0),vec3(12.9898,78.233,37.719))) * 43758.5453);\nroughnessFactor = clamp(roughnessFactor + (grain-.5)*.052,.25,.95);');
-        };
-      }
-    }
-  });
+function resize() {
+  if (!renderer || !camera) return;
+  if (canvas.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  const limit = Math.sqrt((moving ? 215000 : 1400000) / (width * height));
+  renderer.setDrawingBufferSize(width, height, Math.min(Math.max(window.devicePixelRatio || 1, 1.25), 2, limit));
+  camera.aspect = width / height;
+  invalidate();
 }
 
 async function boot() {
   try {
-    if (!canvas.getContext("webgl2", { alpha: true, antialias: !smallScreen.matches })) {
-      usePosters();
-      return;
-    }
-    const THREE = await import("three");
-    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    // This viewer draws on demand. WebKit can otherwise display the previous
+    // product until the next interaction, even after the caption has changed.
+    const context = canvas.getContext("webgl2", {
+      alpha: true, antialias: false, preserveDrawingBuffer: true
+    });
+    if (!context) return usePosters();
+    const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
+      import("three"),
+      import("three/addons/loaders/GLTFLoader.js"),
+      import("./product-studio.js?v=20261215-tools")
+    ]);
+    THREE = library;
     scene = new THREE.Scene();
-    scene.background = null;
-    scene.add(new THREE.HemisphereLight(0xe5edf5, 0x122035, .38));
-    const key = new THREE.DirectionalLight(0xfff4e5, 1.65);
-    key.position.set(-4.6, 6.2, 5.3); scene.add(key);
-    key.castShadow = true;
-    key.shadow.mapSize.set(smallScreen.matches ? 512 : 1024, smallScreen.matches ? 512 : 1024);
-    Object.assign(key.shadow.camera,{left:-3.2,right:3.2,top:3.2,bottom:-3.2,near:.1,far:18});
-    key.shadow.bias=-.00015; key.shadow.normalBias=.008; key.shadow.radius=2;
-    const fill = new THREE.DirectionalLight(0xaebdd0, .48);
-    fill.position.set(5.8, 2.8, 4.1); scene.add(fill);
-    const rim = new THREE.DirectionalLight(0x8ac5da, .90);
-    rim.position.set(-1.8, 4.5, -5.0); scene.add(rim);
-    const warm = new THREE.DirectionalLight(0xffd5a1, .12);
-    warm.position.set(-5.5, 1.2, 1.4); scene.add(warm);
-
-    camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
-    camera.position.set(3.1, 2.1, 7.8);
-    camera.lookAt(0, .05, 0);
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !smallScreen.matches, powerPreference: "high-performance", preserveDrawingBuffer: false });
+    camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
+    renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
     renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.debug.onShaderError = () => { throw new Error("Unsupported rendering shader."); };
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = .88;
-    // The photographic plate and CSS stage supply contact shading; real-time
-    // shadow-map passes would double the draw cost on low-power devices.
-    renderer.shadowMap.enabled = false;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.info.autoReset = true;
-
-    // A real-time studio environment provides broad, controlled reflections on the metal.
-    const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
-    pmrem = new THREE.PMREMGenerator(renderer);
-    const env = new RoomEnvironment();
-    scene.environment = pmrem.fromScene(env, .04).texture;
-    scene.environmentIntensity = .52;
-    env.dispose();
-
-    const grain = addGrainTexture(THREE);
+    renderer.toneMappingExposure = 0.94;
+    studio = createStudio(renderer, scene);
     const loader = new GLTFLoader();
     const gltf = await loader.loadAsync("assets/3d/aztexnoqaz-six-product-studies.glb?v=1");
     for (let index = 0; index < chapters.length; index++) {
@@ -402,22 +422,19 @@ async function boot() {
       const center = bounds.getCenter(new THREE.Vector3());
       const size = bounds.getSize(new THREE.Vector3());
       const maxDimension = Math.max(size.x, size.y, size.z);
-      const fitLimit = productFitLimit(index);
-      const fit = fitLimit / maxDimension;
-      holder.userData.center = center;
-      holder.userData.maxDimension = maxDimension;
+      const fit = 2.95 / maxDimension;
       source.scale.setScalar(fit);
-      source.position.set(-center.x * fit, -center.y * fit, -center.z * fit);
+      source.position.copy(center).multiplyScalar(-fit);
       holder.add(source);
       holder.visible = false;
-      styleProduct(source, grain);
+      studio.style(source);
+      holder.userData.samples = sampleSurfaces(source);
       groups.push(holder);
       cacheHooks(holder);
     }
     groups[0].visible = true;
     canvas.classList.add("is-ready");
     loaded = true;
-    resize();
     new ResizeObserver(resize).observe(canvas);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) invalidate(); });
     updateMode();
@@ -431,7 +448,7 @@ async function boot() {
       get progress() { return progress; },
       get loaded() { return loaded; },
       setProgress(value) { goToProgress(value, true); },
-      dispose() { cancelAnimationFrame(raf); renderer.dispose(); pmrem?.dispose(); }
+      dispose() { clearTimeout(settleTimer); cancelAnimationFrame(raf); studio.dispose(); renderer.dispose(); }
     };
     window.dispatchEvent(new CustomEvent("aztexnoqaz-preview-ready"));
   } catch (error) {
@@ -449,23 +466,36 @@ function updateMode() {
   staticView = webglUnavailable || reducedMotion.matches;
   if (staticView && scrolling) toggleScroll(false);
   const interactive = loaded && !staticView;
-  canvas.hidden = staticView;
+  centerView();
+  canvas.hidden = !interactive;
+  shell.tabIndex = staticView ? 0 : -1;
+  if (staticView) {
+    shell.setAttribute("role", "img");
+    shell.setAttribute("aria-labelledby", "caption-title caption-detail");
+    shell.setAttribute("aria-describedby", "model-description model-keys");
+  } else {
+    shell.removeAttribute("role");
+    shell.removeAttribute("aria-labelledby");
+    shell.removeAttribute("aria-describedby");
+  }
+  shell.classList.toggle("is-static", staticView);
+  viewer.classList.toggle("awaiting-model", !interactive && !staticView);
   poster.hidden = interactive;
   $(".viewer-controls").hidden = !interactive;
   localizePanel();
-  if (interactive) {
-    resize();
-    invalidate();
-  } else if (!staticView && !started) {
-    if (reviewOptions.has("frame")) startViewer();
-    else observer.observe(stage);
-  }
+  if (interactive) resize();
+  else if (nearGallery && !staticView) startViewer();
 }
 
 function startViewer() {
+  if (!nearGallery) {
+    nearGallery = true;
+    observer.disconnect();
+    for (const thumb of stage.querySelectorAll("[data-thumb]")) thumb.src = thumb.dataset.thumb;
+    setLabel(activeChapter);
+  }
   if (started || staticView) return;
   started = true;
-  observer.disconnect();
   boot();
 }
 
@@ -489,22 +519,181 @@ function goToProgress(value, reveal = false) {
 function toggleScroll(enabled) {
   scrolling = enabled;
   sequence.classList.toggle("scrolling", enabled);
-  if (enabled) window.addEventListener("scroll", invalidate, { passive: true });
-  else window.removeEventListener("scroll", invalidate);
+  if (enabled) window.addEventListener("scroll", previewMovement, { passive: true });
+  else window.removeEventListener("scroll", previewMovement);
   localizeControls();
   goToProgress(progress, true);
 }
 
+const viewer = $(".viewer");
+const shell = $(".model-shell");
+const dialog = $("#tool-dialog");
+const expand = $("#model-expand");
+const close = $("#model-close");
+const detail = $("#model-detail");
+const toolBar = $(".model-toolbar");
+const angleStatus = $("#angle-status");
+const interior = $("#model-interior");
+const description = $("#model-description");
+
+function showingInterior() {
+  const local = progress * chapters.length - activeChapter;
+  return activeChapter < 3 && local >= .43 && local < .86;
+}
+
+function syncInterior() {
+  interior.hidden = activeChapter >= 3 || (!loaded && !staticView);
+  const inside = showingInterior();
+  const text = (inside ? languageCopy().inside : languageCopy().outside)[activeChapter];
+  if (description.textContent !== text) description.textContent = text;
+  const pressed = String(inside);
+  if (interior.getAttribute("aria-pressed") !== pressed) interior.setAttribute("aria-pressed", pressed);
+}
+
+function centerView() {
+  Object.assign(view, { zoom: 1, yaw: 0, pitch: 0, x: 0, y: 0 });
+  detail.setAttribute("aria-pressed", "false");
+}
+
+function updateControls() {
+  toolBar.hidden = !loaded && !staticView;
+  $("#model-hint").hidden = staticView;
+  $("#model-hint span").textContent = t(view.zoom > 1 ? "Drag to move" : "Drag to rotate");
+  $('[data-action="zoom-out"]').disabled = view.zoom <= 1;
+  $('[data-action="zoom-in"]').disabled = view.zoom >= 3;
+  $('[data-action="left"]').hidden = $('[data-action="right"]').hidden = staticView;
+  poster.style.transform = "translate(" + view.x * 50 + "%," + -view.y * 50 + "%) scale(" + view.zoom + ")";
+  shell.classList.toggle("magnified", view.zoom > 1);
+}
+
+function adjustView(action, dx = 0, dy = 0) {
+  const priorZoom = view.zoom;
+  const zoomed = priorZoom > 1;
+  if (action === "detail") {
+    const restore = detail.getAttribute("aria-pressed") === "true";
+    centerView();
+    if (!restore) {
+      // Frame the actual connection, fascia, actuator, flange or register.
+      const exteriorTargets = [
+        [2, -.16, .69], [1.65, 0, -.22], [1.65, .12, -.26],
+        [1.90, -.1, -.62], [2, .57, .51], [2, .05, -.39]
+      ];
+      const interiorTargets = [[1.75, .40, -.42], [1.8, -.61, 0], [1.8, .61, 0]];
+      const [zoom, x, y] = (showingInterior() ? interiorTargets : exteriorTargets)[activeChapter];
+      Object.assign(view, { zoom, x, y });
+      detail.setAttribute("aria-pressed", "true");
+    }
+  } else {
+    detail.setAttribute("aria-pressed", "false");
+    if (action === "reset") centerView();
+    if (action === "zoom-in") view.zoom = Math.min(3, priorZoom + .5);
+    if (action === "zoom-out") view.zoom = Math.max(1, priorZoom - .5);
+    if (action === "left") view.yaw += Math.PI / 8;
+    if (action === "right") view.yaw -= Math.PI / 8;
+    if (action === "drag" && (zoomed || staticView)) {
+      view.x += dx;
+      view.y -= dy;
+    } else if (action === "drag") {
+      view.yaw -= dx * 2.4;
+      view.pitch = clamp(view.pitch + dy * 1.4, -.22, .90);
+    }
+    const limit = view.zoom - 1;
+    view.x = clamp(view.x, -limit, limit);
+    view.y = clamp(view.y, -limit, limit);
+  }
+  updateControls();
+  if (action !== "drag") {
+    const degrees = (Math.round(view.yaw * 180 / Math.PI) % 360 + 360) % 360;
+    angleStatus.textContent = Math.round(view.zoom * 100) + "% · " + degrees + "°";
+  }
+  invalidate();
+}
+
+function bindInspection() {
+  for (const button of toolBar.querySelectorAll("[data-action]")) {
+    button.addEventListener("click", () => adjustView(button.dataset.action));
+  }
+  detail.addEventListener("click", () => adjustView("detail"));
+  interior.addEventListener("click", () => {
+    centerView();
+    updateControls();
+    goToProgress((activeChapter + (showingInterior() ? .012 : .61)) / chapters.length);
+  });
+  let drag;
+  shell.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || (!loaded && !staticView)) return;
+    if (staticView && view.zoom === 1) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    shell.setPointerCapture(event.pointerId);
+  });
+  shell.addEventListener("lostpointercapture", () => { drag = null; });
+  shell.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    previewMovement();
+    adjustView("drag", 2 * (event.clientX - drag.x) / shell.clientWidth,
+      2 * (event.clientY - drag.y) / shell.clientHeight);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  shell.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const keys = {
+      ArrowLeft: ["drag", -.14, 0], ArrowRight: ["drag", .14, 0],
+      ArrowUp: ["drag", 0, -.12], ArrowDown: ["drag", 0, .12],
+      Home: ["reset"], "+": ["zoom-in"], "=": ["zoom-in"], "-": ["zoom-out"]
+    };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    adjustView(...keys[event.key]);
+  });
+
+  // Move the existing renderer into a native modal to retain its pose and
+  // keyboard focus handling without allocating a second WebGL context.
+  expand.addEventListener("click", () => {
+    if (scrolling) toggleScroll(false);
+    stage.style.minHeight = stage.offsetHeight + "px";
+    expand.hidden = true;
+    close.hidden = false;
+    scrollMode.hidden = true;
+    dialog.append(viewer);
+    dialog.showModal();
+    close.focus({ preventScroll: true });
+    resize();
+  });
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    dialog.before(viewer);
+    stage.style.minHeight = "";
+    expand.hidden = false;
+    close.hidden = true;
+    scrollMode.hidden = false;
+    resize();
+    expand.focus({ preventScroll: true });
+  });
+}
+
 function initializeViewer() {
+  bindInspection();
   window.addEventListener("aztexnogaz:languagechange", localizePanel);
   chapterButtons.forEach((button, index) => {
-    button.addEventListener("click", () => goToProgress((index + .62) / chapters.length));
+    button.addEventListener("click", () => {
+      centerView();
+      updateControls();
+      goToProgress((index + (scrolling ? .012 : 0)) / chapters.length);
+    });
   });
-  timeline.addEventListener("input", () => goToProgress(Number(timeline.value)));
+  timeline.addEventListener("input", () => {
+    previewMovement();
+    goToProgress(Number(timeline.value));
+  });
   scrollMode.addEventListener("click", () => toggleScroll(!scrolling));
   canvas.addEventListener("webglcontextlost", usePosters);
   reducedMotion.addEventListener("change", updateMode);
+  const preset = Number(reviewOptions.get("frame"));
+  if (reviewOptions.has("frame") && Number.isFinite(preset)) progress = clamp(preset);
   updateMode();
+  if (reviewOptions.has("frame")) startViewer();
+  else observer.observe(stage);
 }
 
 initializeViewer();

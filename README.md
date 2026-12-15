@@ -58,10 +58,21 @@ matching WebP under `assets/catalogue/` for each seed JPEG or PNG. Also provide
 a full-size WebP alongside each PNG. Uploaded `/media/` URLs pass through
 unchanged. Run `npm test` to check the image variants.
 
-The six original models load near `#scroll-sequence` in `hero-3d.js`.
-Chapter buttons, the timeline and optional scroll mode share the same progress
-state. Reduced motion, `?motion=static` and unavailable WebGL use the six
-`assets/3d/chapter-*.webp` stills. Update these when changing the models.
+Our Tools keeps the six original models in one GLB. The gallery loads Three.js,
+the GLB and the lighting and material module (`product-studio.js`) when the
+visitor approaches `#scroll-sequence`. Keep the module URL in `hero-3d.js`
+versioned with the scripts in `index.html`. Use the chapter buttons, timeline
+or optional scroll mode to change products. Drag or use arrow keys to rotate,
+use + and - to zoom, then drag or use the arrows to pan. Home resets the view.
+Escape closes the enlarged view.
+
+Reduced motion, `?motion=static` and unavailable WebGL use matching stills.
+When changing the models or lighting, refresh `assets/3d/chapter-*.webp` and
+`thumb-*.webp` from the transparent canvas at progress `index / 6` (zero-based).
+Render `interior-*.webp` at `(index + 0.61) / 6` for the first three products
+only. Use `?frame=0` to load the gallery directly. The public source notes in
+`3d-evidence-ledger.md` distinguish the conceptual interiors, exterior studies
+and manufacturer STEP reference.
 
 Manrope and Noto Sans Georgian are served from `assets/fonts/`. The local
 Lucide subset in `vendor/lucide/` contains the icons used in both interfaces.
