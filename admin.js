@@ -161,7 +161,8 @@ function showWorkspace(editor) {
 
 async function checkSession() {
   try {
-    const body = await api("/api/admin/session");
+    const body = await api("/api/auth/session?optional=1");
+    if (!body.editor) return showLogin();
     showWorkspace(body.editor);
   } catch {
     showLogin();
@@ -240,6 +241,8 @@ async function openView(view, force = false) {
   state.activeView = view;
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === view);
+    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
   document.querySelectorAll("[data-panel]").forEach((panel) => {
     const active = panel.dataset.panel === view;
@@ -395,7 +398,7 @@ async function reopenImport(id) {
     });
     renderPreview();
     await refreshImportsOnly();
-    document.querySelector("#import-preview").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#import-preview").scrollIntoView({ block: "start" });
     showToast("Import preview reopened.");
   } catch (error) {
     showToast(error.message);
@@ -415,7 +418,7 @@ async function submitImport(event) {
     });
     state.preview = body;
     renderPreview();
-    document.querySelector("#import-preview").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#import-preview").scrollIntoView({ block: "start" });
     formMessage(message, "Workbook validated. Review mappings before applying.");
     await refreshImportsOnly();
   } catch (error) {
@@ -434,7 +437,7 @@ async function refreshImportsOnly() {
 async function openImportPreview(id) {
   state.preview = await api(`/api/admin/imports/${encodeURIComponent(id)}`);
   renderPreview();
-  document.querySelector("#import-preview").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.querySelector("#import-preview").scrollIntoView({ block: "start" });
 }
 
 function previewFilteredRows() {
@@ -491,7 +494,7 @@ function renderPreviewRows() {
   document.querySelector("#preview-result-count").textContent = `${rows.length} rows`;
   const options = state.preview.products.map((product) => `<option value="${escapeHtml(product.id)}">${escapeHtml(`${product.name} | ${product.brand}${product.model ? ` | ${product.model}` : ""}`)}</option>`).join("");
   document.querySelector("#preview-body").innerHTML = rows.length
-    ? rows.map((row) => `<tr><td>${escapeHtml(row.rowNumber)}</td><td><strong>${escapeHtml(row.workbookName)}</strong><small>${statusBadge(row.mappingStatus)}</small></td><td>${escapeHtml(row.workbookCode || "Missing")}</td><td class="quantity-cell ${row.quantity === null ? "row-error" : ""}">${row.quantity === null ? "Invalid" : escapeHtml(row.quantity)}</td><td><select data-map-row="${escapeHtml(row.rowNumber)}" ${!editable || row.validationStatus === "invalid" ? "disabled" : ""}><option value="">Unmatched / choose product</option><option value="__ignore" ${row.mappingStatus === "ignored" ? "selected" : ""}>Ignore this row</option>${options}</select></td><td><div class="warning-list">${row.warnings.length ? row.warnings.map((warning) => `<span class="warning-chip">${escapeHtml(warningLabel(warning))}</span>`).join("") : "<small>No warnings</small>"}</div></td></tr>`).join("")
+    ? rows.map((row) => `<tr><td>${escapeHtml(row.rowNumber)}</td><td><strong>${escapeHtml(row.workbookName)}</strong><small>${statusBadge(row.mappingStatus)}</small></td><td>${escapeHtml(row.workbookCode || "Missing")}</td><td class="quantity-cell ${row.quantity === null ? "row-error" : ""}">${row.quantity === null ? "Invalid" : escapeHtml(row.quantity)}</td><td><select aria-label="Map row ${escapeHtml(row.rowNumber)}" data-map-row="${escapeHtml(row.rowNumber)}" ${!editable || row.validationStatus === "invalid" ? "disabled" : ""}><option value="">Unmatched / choose product</option><option value="__ignore" ${row.mappingStatus === "ignored" ? "selected" : ""}>Ignore this row</option>${options}</select></td><td><div class="warning-list">${row.warnings.length ? row.warnings.map((warning) => `<span class="warning-chip">${escapeHtml(warningLabel(warning))}</span>`).join("") : "<small>No warnings</small>"}</div></td></tr>`).join("")
     : `<tr class="empty-row"><td colspan="6">No workbook rows match this filter.</td></tr>`;
   document.querySelectorAll("[data-map-row]").forEach((select) => {
     const row = state.preview.rows.find((item) => item.rowNumber === Number(select.dataset.mapRow));
@@ -526,7 +529,7 @@ async function updateMapping(select) {
 }
 
 async function confirmImport() {
-  if (!state.preview || !window.confirm("Apply this reviewed inventory preview to the public catalogue?")) return;
+  if (!state.preview || !window.confirm("Apply this reviewed report to staff inventory?")) return;
   const button = document.querySelector("#confirm-import");
   button.disabled = true;
   try {
@@ -586,7 +589,7 @@ function renderQuotes() {
   const quotes = filteredQuotes();
   document.querySelector("#quote-result-count").textContent = `${quotes.length} requests`;
   document.querySelector("#quotes-body").innerHTML = quotes.length
-    ? quotes.map((quote) => `<tr><td><div class="reference-cell"><div><strong>${escapeHtml(quote.reference)}</strong><small>${escapeHtml(titleCase(quote.enquiryType))}</small></div><button class="icon-button" type="button" data-view-quote="${escapeHtml(quote.id)}" aria-label="View ${escapeHtml(quote.reference)}" title="View details"><i data-lucide="eye"></i></button></div></td><td><strong>${escapeHtml(quote.companyName || quote.customerName)}</strong><small>${escapeHtml(quote.customerName)}</small></td><td><div class="contact-links">${quote.phone ? `<a href="tel:${escapeHtml(quote.phone)}">${escapeHtml(quote.phone)}</a>` : ""}${quote.email ? `<a href="mailto:${escapeHtml(quote.email)}">${escapeHtml(quote.email)}</a>` : ""}</div></td><td><strong>${escapeHtml(quote.products || "General enquiry")}</strong><small>${quote.totalQuantity ? `Quantity: ${escapeHtml(quote.totalQuantity)}` : "Quantity not specified"}</small></td><td><p class="quote-message">${escapeHtml(quote.message || "No additional message")}</p></td><td><select class="quote-status-select" data-quote-status="${escapeHtml(quote.id)}">${["new", "under_review", "information_required", "preparing_quotation", "quoted", "accepted", "rejected", "completed", "archived"].map((status) => `<option value="${status}" ${status === quote.status ? "selected" : ""}>${titleCase(status)}</option>`).join("")}</select></td><td>${escapeHtml(formatDate(quote.createdAt, true))}</td></tr>`).join("")
+    ? quotes.map((quote) => `<tr><td><div class="reference-cell"><div><strong>${escapeHtml(quote.reference)}</strong><small>${escapeHtml(titleCase(quote.enquiryType))}</small></div><button class="icon-button" type="button" data-view-quote="${escapeHtml(quote.id)}" aria-label="View ${escapeHtml(quote.reference)}" title="View details"><i data-lucide="eye"></i></button></div></td><td><strong>${escapeHtml(quote.companyName || quote.customerName)}</strong><small>${escapeHtml(quote.customerName)}</small></td><td><div class="contact-links">${quote.phone ? `<a href="tel:${escapeHtml(quote.phone)}">${escapeHtml(quote.phone)}</a>` : ""}${quote.email ? `<a href="mailto:${escapeHtml(quote.email)}">${escapeHtml(quote.email)}</a>` : ""}</div></td><td><strong>${escapeHtml(quote.products || "General enquiry")}</strong><small>${quote.totalQuantity ? `Quantity: ${escapeHtml(quote.totalQuantity)}` : "Quantity not specified"}</small></td><td><p class="quote-message">${escapeHtml(quote.message || "No additional message")}</p></td><td><select aria-label="Status of ${escapeHtml(quote.reference)}" class="quote-status-select" data-quote-status="${escapeHtml(quote.id)}">${["new", "under_review", "information_required", "preparing_quotation", "quoted", "accepted", "rejected", "completed", "archived"].map((status) => `<option value="${status}" ${status === quote.status ? "selected" : ""}>${titleCase(status)}</option>`).join("")}</select></td><td>${escapeHtml(formatDate(quote.createdAt, true))}</td></tr>`).join("")
     : `<tr class="empty-row"><td colspan="7">No quotation requests match these filters.</td></tr>`;
   document.querySelectorAll("[data-quote-status]").forEach((select) => select.addEventListener("change", () => updateQuoteStatus(select)));
   document.querySelectorAll("[data-view-quote]").forEach((button) => button.addEventListener("click", () => openQuoteDetails(button.dataset.viewQuote)));
@@ -672,6 +675,25 @@ loginForm.addEventListener("submit", submitLogin);
 sidebarToggle.addEventListener("click", () => {
   const open = sidebar.classList.toggle("open");
   sidebarToggle.setAttribute("aria-expanded", String(open));
+  if (open) sidebar.querySelector("button.active")?.focus();
+});
+function dismissSidebar(event) {
+  if (!sidebar.classList.contains("open")) return;
+  if (event.type === "keydown" && event.key !== "Escape") return;
+  if (event.type !== "keydown" && (sidebar.contains(event.target) || sidebarToggle.contains(event.target))) return;
+  sidebar.classList.remove("open");
+  sidebarToggle.setAttribute("aria-expanded", "false");
+  if (event.type === "keydown") sidebarToggle.focus();
+}
+document.addEventListener("keydown", dismissSidebar);
+document.addEventListener("click", dismissSidebar);
+document.addEventListener("focusin", dismissSidebar);
+sidebar.addEventListener("keydown", (event) => {
+  if (event.key === "Tab" && event.shiftKey && event.target === sidebar.querySelector("a") && sidebar.classList.contains("open")) {
+    event.preventDefault();
+    sidebarToggle.focus();
+    sidebarToggle.click();
+  }
 });
 document.querySelector("#inventory-search").addEventListener("input", renderInventory);
 document.querySelector("#inventory-status-filter").addEventListener("change", renderInventory);

@@ -12,6 +12,7 @@ import { hasPermission } from "../functions/_lib/platform.js";
 import { onRequestGet as getAdminDashboard } from "../functions/api/admin/dashboard.js";
 import { onRequestGet as getAdminInventory } from "../functions/api/admin/inventory.js";
 import { onRequestGet as getAdminQuoteDetails } from "../functions/api/admin/quotes/[id].js";
+import { onRequestGet as getSession } from "../functions/api/auth/session.js";
 import {
   normalizeInventoryText,
   parseInventoryWorkbook,
@@ -235,10 +236,50 @@ test("catalogue markup retains cached-script hooks and versions its assets toget
   for (const id of ["product-grid", "hero-product-count", "hero-report-date", "catalog-report-note", "modal-availability", "modal-report-date", "availability-filter"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  const versions = [...`${html}\n${admin}`.matchAll(/(?:styles\.css|script\.js|i18n\.js|admin\.css|admin\.js)\?v=([^"\s]+)/g)].map((match) => match[1]);
-  assert.equal(versions.length, 5);
+  const versions = [...`${html}\n${admin}`.matchAll(/(?:styles\.css|script\.js|i18n\.js|admin\.(?:css|js)|hero-3d\.(?:css|js)|icons\.js)\?v=([^"\s]+)/g)].map((match) => match[1]);
+  assert.equal(versions.length, 9);
   assert.equal(new Set(versions).size, 1);
   assert.notEqual(versions[0], "20260720-platform-v1");
+});
+
+test("anonymous session probes stay private and leave the normal session endpoint protected", async () => {
+  const url = "https://example.test/api/auth/session";
+  const response = await getSession({ request: new Request(url + "?optional=1"), env: {} });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("set-cookie"), null);
+  assert.deepEqual(await response.json(), { editor: null });
+
+  const DB = { prepare: () => ({ bind: () => ({}) }), batch: async () => [] };
+  const strict = await getSession({ request: new Request(url), env: { DB } });
+  assert.equal(strict.status, 401);
+  assert.equal((await strict.json()).code, "sign_in_required");
+});
+
+test("catalogue image variants exist for the seed and leave uploaded photo URLs intact", async () => {
+  const source = await readFile(new URL("../script.js", import.meta.url), "utf8");
+  const helpers = source.slice(source.indexOf("function productImage("), source.indexOf("function productCard("));
+  const imageFor = runInNewContext(helpers + "\nproductImage");
+  const products = JSON.parse(await readFile(new URL("../data/products.json", import.meta.url), "utf8"));
+  for (const { image } of products) {
+    const thumbnail = await readFile(new URL("../" + imageFor(image, true), import.meta.url));
+    const detail = await readFile(new URL("../" + imageFor(image), import.meta.url));
+    assert.equal(detectImageType(thumbnail), "image/webp", image);
+    assert.ok(detectImageType(detail), image);
+  }
+  const upload = "/media/test-file.jpg?v=123";
+  assert.equal(imageFor(upload), upload);
+  assert.equal(imageFor(upload, true), upload);
+});
+
+test("each 3D chapter has a WebP view for reduced motion and unavailable WebGL", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const chapters = [...html.matchAll(/data-chapter="(\d+)"/g)].map(match => Number(match[1]));
+  assert.deepEqual(chapters, [0, 1, 2, 3, 4, 5]);
+  for (const index of chapters) {
+    const poster = await readFile(new URL(`../assets/3d/chapter-${index + 1}.webp`, import.meta.url));
+    assert.equal(detectImageType(poster), "image/webp");
+  }
 });
 
 test("optional staff requests and missing report labels cannot block catalogue rendering", async () => {

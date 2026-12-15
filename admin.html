@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>AzTexnoQaz Staff Workspace</title>
-    <link rel="icon" href="assets/logo-mark.png" />
-    <link rel="stylesheet" href="admin.css?v=20261120-brands-editor" />
-    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-    <script defer src="admin.js?v=20261120-brands-editor"></script>
+    <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="icon" href="assets/industry/flame.webp" />
+    <link rel="stylesheet" href="admin.css?v=20261215-industry" />
+    <script defer src="vendor/lucide/icons.js?v=20261215-industry"></script>
+    <script defer src="admin.js?v=20261215-industry"></script>
   </head>
   <body>
     <a class="skip-link" href="#workspace-content">Skip to workspace</a>
@@ -16,7 +18,7 @@
     <section class="staff-login" id="staff-login" aria-labelledby="staff-login-title" hidden>
       <form id="staff-login-form">
         <a class="login-brand" href="/">
-          <img src="assets/logo-mark.png" alt="" />
+          <img src="assets/industry/flame.webp" alt="" />
           <span><strong>AzTexnoQaz</strong><small>Staff workspace</small></span>
         </a>
         <p class="kicker">Private access</p>
@@ -44,7 +46,7 @@
     <div class="workspace" id="workspace" hidden>
       <aside class="workspace-sidebar" id="workspace-sidebar">
         <a class="workspace-brand" href="/">
-          <img src="assets/logo-mark.png" alt="" />
+          <img src="assets/industry/flame.webp" alt="" />
           <span><strong>AzTexnoQaz</strong><small>Operations</small></span>
         </a>
         <nav aria-label="Staff workspace">
@@ -62,7 +64,7 @@
 
       <div class="workspace-shell">
         <header class="workspace-header">
-          <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-controls="workspace-sidebar" type="button" aria-label="Open navigation" aria-expanded="false">
             <i data-lucide="menu"></i>
           </button>
           <div>
@@ -91,7 +93,7 @@
             </div>
             <section class="panel">
               <div class="panel-heading"><div><p class="kicker">Sales workflow</p><h3>Recent quotation requests</h3></div><button class="text-button" type="button" data-open-view="quotes">View all</button></div>
-              <div class="table-scroll"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Status</th><th>Date</th></tr></thead><tbody id="overview-quotes"></tbody></table></div>
+              <div tabindex="0" class="table-scroll"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Status</th><th>Date</th></tr></thead><tbody id="overview-quotes"></tbody></table></div>
             </section>
           </section>
 
@@ -112,7 +114,7 @@
               <strong id="inventory-result-count"></strong>
             </div>
             <div class="panel table-panel">
-              <div class="table-scroll inventory-table-scroll">
+              <div tabindex="0" class="table-scroll inventory-table-scroll">
                 <table class="inventory-table"><thead><tr><th>Product</th><th>Identifiers</th><th>Workbook source</th><th>Quantity</th><th>Availability</th><th>Report</th><th>Mapping</th></tr></thead><tbody id="inventory-body"></tbody></table>
               </div>
             </div>
@@ -147,15 +149,15 @@
               <div class="preview-notice" id="preview-notice" role="status"></div>
               <div class="toolbar compact">
                 <label class="search-control"><i data-lucide="search"></i><input id="preview-search" type="search" placeholder="Search workbook rows" /></label>
-                <select id="preview-filter"><option value="all">All rows</option><option value="mapped">Mapped</option><option value="unmatched">Unmatched</option><option value="ambiguous">Ambiguous</option><option value="invalid">Invalid</option><option value="warning">Warnings</option></select>
+                <select id="preview-filter" aria-label="Filter preview rows"><option value="all">All rows</option><option value="mapped">Mapped</option><option value="unmatched">Unmatched</option><option value="ambiguous">Ambiguous</option><option value="invalid">Invalid</option><option value="warning">Warnings</option></select>
                 <strong id="preview-result-count"></strong>
               </div>
-              <div class="table-scroll preview-table-scroll"><table class="preview-table"><thead><tr><th>Row</th><th>Workbook product</th><th>Code</th><th>Final quantity</th><th>Mapping</th><th>Warnings</th></tr></thead><tbody id="preview-body"></tbody></table></div>
+              <div tabindex="0" class="table-scroll preview-table-scroll"><table class="preview-table"><thead><tr><th>Row</th><th>Workbook product</th><th>Code</th><th>Final quantity</th><th>Mapping</th><th>Warnings</th></tr></thead><tbody id="preview-body"></tbody></table></div>
             </section>
 
             <section class="panel">
               <div class="panel-heading"><div><p class="kicker">Audit trail</p><h3>Import history</h3></div></div>
-              <div class="table-scroll"><table><thead><tr><th>Report</th><th>File</th><th>Status</th><th>Rows</th><th>Mapped</th><th>Changed</th><th>Created by</th><th>Actions</th></tr></thead><tbody id="import-history-body"></tbody></table></div>
+              <div tabindex="0" class="table-scroll"><table><thead><tr><th>Report</th><th>File</th><th>Status</th><th>Rows</th><th>Mapped</th><th>Changed</th><th>Created by</th><th>Actions</th></tr></thead><tbody id="import-history-body"></tbody></table></div>
             </section>
           </section>
 
@@ -166,10 +168,10 @@
             </div>
             <div class="toolbar panel">
               <label class="search-control"><i data-lucide="search"></i><input id="quote-search" type="search" placeholder="Search reference, customer or product" /></label>
-              <select id="quote-status-filter"><option value="all">All statuses</option><option value="new">New</option><option value="under_review">Under review</option><option value="information_required">Information required</option><option value="preparing_quotation">Preparing quotation</option><option value="quoted">Quoted</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="completed">Completed</option><option value="archived">Archived</option></select>
+              <select id="quote-status-filter" aria-label="Quotation status"><option value="all">All statuses</option><option value="new">New</option><option value="under_review">Under review</option><option value="information_required">Information required</option><option value="preparing_quotation">Preparing quotation</option><option value="quoted">Quoted</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="completed">Completed</option><option value="archived">Archived</option></select>
               <strong id="quote-result-count"></strong>
             </div>
-            <div class="panel table-panel"><div class="table-scroll"><table class="quote-table"><thead><tr><th>Reference</th><th>Customer</th><th>Contact</th><th>Products</th><th>Request</th><th>Status</th><th>Date</th></tr></thead><tbody id="quotes-body"></tbody></table></div></div>
+            <div class="panel table-panel"><div tabindex="0" class="table-scroll"><table class="quote-table"><thead><tr><th>Reference</th><th>Customer</th><th>Contact</th><th>Products</th><th>Request</th><th>Status</th><th>Date</th></tr></thead><tbody id="quotes-body"></tbody></table></div></div>
           </section>
 
           <section class="workspace-view" data-panel="products" aria-labelledby="products-heading" hidden>

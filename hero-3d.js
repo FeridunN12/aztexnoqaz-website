@@ -2,10 +2,13 @@ const sequence = document.querySelector("#scroll-sequence");
 const stage = document.querySelector(".hero-stage");
 const canvas = document.querySelector("#product-canvas");
 const poster = document.querySelector("#model-poster");
-const progressLine = document.querySelector("#progress-line");
+const timeline = document.querySelector("#review-timeline");
+const scrollMode = document.querySelector("#scroll-mode");
+const status = document.querySelector("#viewer-status");
+const chapterButtons = [...document.querySelectorAll("[data-chapter]")];
+const t = key => window.AzTexnoI18n?.t(key) || key;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const smallScreen = window.matchMedia("(max-width: 700px)");
-const ticks = [...document.querySelectorAll(".chapter-tick")];
 const reviewOptions = new URLSearchParams(location.search);
 const forceStatic = reviewOptions.get('motion') === 'static';
 
@@ -24,67 +27,49 @@ const copy = {
     conceptual: "KONSEPTUAL DAXİLİ GÖRÜNÜŞ · İSTEHSALÇI CAD MODELİ DEYİL",
     exterior: "XARİCİ FORMA ÜZRƏ VİZUAL TƏDQİQAT",
     cad: "İSTEHSALÇININ STEP MODELİ · XARİCİ FORMA",
-    scroll: "3D · AŞAĞI SÜRÜŞDÜRÜN", static: "HƏRƏKƏTSİZ BAXIŞ",
+    scroll: "Sürüşdürmə rejimini aç", static: "HƏRƏKƏTSİZ BAXIŞ",
     heading: "Altı məhsul üzrə 3D baxış",
-    description: "Sürüşdürərək modellərə baxın və ya məhsul seçin. Açılan daxili görünüşlər konseptual vizual tədqiqatdır; istehsalçının CAD yığımı deyil.",
+    description: "Quruluşuna baxmaq üçün məhsul seçin. Daxili görünüşlər konseptual təsvirlərdir.",
     evidence: "Texniki mənbələr və məhdudiyyətlər"
   },
   en: {
     details: ["Gas pressure regulator", "Volume corrector", "Volume corrector", "Automatic shut-off valve", "Ball valve · DN65", "Diaphragm gas meter"],
     conceptual: "CONCEPTUAL INTERIOR · NOT MANUFACTURER CAD",
     exterior: "EXTERIOR VISUAL STUDY", cad: "MANUFACTURER STEP MODEL · EXTERIOR",
-    scroll: "3D · SCROLL TO EXPLORE", static: "STATIC VIEW",
+    scroll: "Enable scroll mode", static: "STATIC VIEW",
     heading: "Six 3D product studies",
-    description: "Scroll through the models or select a product. Opening views are conceptual visual studies; they are not manufacturer CAD assemblies.",
+    description: "Select a product to inspect its design. Interior views are conceptual illustrations.",
     evidence: "Engineering sources and limitations"
   },
   tr: {
     details: ["Gaz basınç regülatörü", "Hacim düzeltici", "Hacim düzeltici", "Otomatik kapatma vanası", "Küresel vana · DN65", "Diyaframlı gaz sayacı"],
     conceptual: "KAVRAMSAL İÇ GÖRÜNÜM · ÜRETİCİ CAD MODELİ DEĞİL",
     exterior: "DIŞ GÖRÜNÜM ÇALIŞMASI", cad: "ÜRETİCİ STEP MODELİ · DIŞ GÖRÜNÜM",
-    scroll: "3D · KEŞFETMEK İÇİN KAYDIRIN", static: "SABİT GÖRÜNÜM",
+    scroll: "Kaydırma modunu aç", static: "SABİT GÖRÜNÜM",
     heading: "Altı 3D ürün çalışması",
-    description: "Modelleri kaydırarak inceleyin veya bir ürün seçin. Açılan iç görünümler kavramsaldır; üreticinin CAD montajı değildir.",
+    description: "Tasarımını incelemek için bir ürün seçin. İç görünümler temsili çizimlerdir.",
     evidence: "Teknik kaynaklar ve sınırlamalar"
   },
   ru: {
     details: ["Регулятор давления газа", "Корректор объёма", "Корректор объёма", "Автоматический запорный клапан", "Шаровой кран · DN65", "Мембранный счётчик газа"],
     conceptual: "КОНЦЕПТУАЛЬНЫЙ РАЗРЕЗ · НЕ CAD ПРОИЗВОДИТЕЛЯ",
     exterior: "ВИЗУАЛИЗАЦИЯ ВНЕШНЕГО ВИДА", cad: "STEP-МОДЕЛЬ ПРОИЗВОДИТЕЛЯ · ВНЕШНИЙ ВИД",
-    scroll: "3D · ПРОКРУТИТЕ ДЛЯ ПРОСМОТРА", static: "СТАТИЧНЫЙ ВИД",
+    scroll: "Включить прокрутку", static: "СТАТИЧНЫЙ ВИД",
     heading: "Шесть 3D-моделей продукции",
-    description: "Прокрутите модели или выберите продукт. Внутренние виды являются концептуальными и не представляют собой CAD-сборки производителя.",
+    description: "Выберите изделие, чтобы изучить его конструкцию. Внутреннее устройство показано схематично.",
     evidence: "Технические источники и ограничения"
   },
   ka: {
     details: ["გაზის წნევის რეგულატორი", "მოცულობის კორექტორი", "მოცულობის კორექტორი", "ავტომატური ჩამკეტი სარქველი", "ბურთულიანი სარქველი · DN65", "მემბრანული გაზის მრიცხველი"],
     conceptual: "კონცეპტუალური შიდა ხედი · არაა მწარმოებლის CAD",
     exterior: "გარე ფორმის ვიზუალური კვლევა", cad: "მწარმოებლის STEP მოდელი · გარე ფორმა",
-    scroll: "3D · გადაახვიეთ დასათვალიერებლად", static: "სტატიკური ხედი",
+    scroll: "გადახვევის ჩართვა", static: "სტატიკური ხედი",
     heading: "ექვსი პროდუქტის 3D მიმოხილვა",
-    description: "დაათვალიერეთ მოდელები გადახვევით ან აირჩიეთ პროდუქტი. შიდა ხედები კონცეპტუალურია და არ წარმოადგენს მწარმოებლის CAD აწყობას.",
+    description: "კონსტრუქციის სანახავად აირჩიეთ პროდუქტი. შიდა ხედები სქემატური ილუსტრაციებია.",
     evidence: "ტექნიკური წყაროები და შეზღუდვები"
   }
 };
 const languageCopy = () => copy[window.AzTexnoI18n?.language || document.documentElement.lang] || copy.az;
-
-// Keep the mobile product beside the end of the translated introduction.
-// Its position follows text wrapping instead of assuming one language's height.
-function positionMobileModel() {
-  if (!smallScreen.matches) return;
-  const hero = stage.querySelector('.hero');
-  const copy = hero.querySelector('.hero-copy');
-  const offset = Math.max(260, Math.round(copy.getBoundingClientRect().bottom - hero.getBoundingClientRect().top - 105));
-  hero.style.setProperty('--mobile-model-offset', `${offset}px`);
-}
-if ('ResizeObserver' in window) {
-  const mobileCopyObserver = new ResizeObserver(positionMobileModel);
-  mobileCopyObserver.observe(stage.querySelector('.hero-copy'));
-  mobileCopyObserver.observe(stage.querySelector('h1'));
-}
-window.addEventListener('aztexnogaz:languagechange', positionMobileModel);
-window.addEventListener('resize', positionMobileModel, { passive: true });
-positionMobileModel();
 
 const $ = (selector) => document.querySelector(selector);
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
@@ -93,41 +78,35 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-let renderer, scene, camera, pmrem, floorShadow;
+let renderer, scene, camera, pmrem;
 let loaded = false;
 let scheduled = false;
 let raf = 0;
 let progress = 0;
 let lastTriangles = 0;
-let exporting = false;
-let exportRenderer;
 const frameTimes = [];
 const groups = [];
 const hooks = new Map();
 let baseTransforms = new WeakMap();
 
-function headerOffset() {
-  return document.querySelector(".contact-rail").offsetHeight + document.querySelector(".site-header").offsetHeight;
+let scrolling = false;
+let staticView = false;
+let webglUnavailable = reviewOptions.get("webgl") === "off" || forceStatic;
+let started = false;
+let activeChapter = -1;
+
+function progressRange() {
+  const offset = parseFloat(getComputedStyle(stage).top);
+  return {
+    start: sequence.getBoundingClientRect().top + window.scrollY - offset,
+    travel: Math.max(1, sequence.offsetHeight - stage.offsetHeight)
+  };
 }
 
 function getProgress() {
-  if (!sequence || reducedMotion.matches || forceStatic) return 0;
+  if (!scrolling) return progress;
   const { start, travel } = progressRange();
   return clamp((window.scrollY - start) / travel);
-}
-
-function progressRange() {
-  if (smallScreen.matches) {
-    const hero = stage.querySelector('.hero');
-    return {
-      start: hero.getBoundingClientRect().top + window.scrollY - headerOffset(),
-      travel: Math.max(1, hero.offsetHeight - canvas.clientHeight + 12)
-    };
-  }
-  return {
-    start: sequence.getBoundingClientRect().top + window.scrollY - document.querySelector('.site-header').offsetHeight,
-    travel: Math.max(1, sequence.offsetHeight - stage.offsetHeight)
-  };
 }
 
 function saveBase(object) {
@@ -150,21 +129,6 @@ function setTransform(object, { position, rotation, scale } = {}) {
   else object.rotation.copy(base.rotation);
   if (scale) object.scale.set(base.scale.x * scale[0], base.scale.y * scale[1], base.scale.z * scale[2]);
   else object.scale.copy(base.scale);
-}
-
-function opacityOf(group, alpha) {
-  group.traverse((object) => {
-    if (!object.isMesh) return;
-    object.material.forEach ? object.material.forEach((material) => setMaterialOpacity(material, alpha)) : setMaterialOpacity(object.material, alpha);
-  });
-}
-
-function setMaterialOpacity(material, alpha) {
-  if (!material) return;
-  material.opacity = alpha;
-  material.transparent = alpha < 0.999;
-  material.depthWrite = alpha > 0.985;
-  material.needsUpdate = true;
 }
 
 function cacheHooks(root) {
@@ -192,7 +156,7 @@ function cacheHooks(root) {
   for (const object of hooks.get(root.userData.chapterIndex).ekFasteners) saveBase(object);
 }
 
-function setLabel(index, local) {
+function setLabel(index) {
   const chapter = chapters[index];
   if (!chapter) return;
   const localized = languageCopy();
@@ -200,8 +164,16 @@ function setLabel(index, local) {
   $("#caption-title").textContent = chapter.title;
   $("#caption-detail").textContent = localized.details[index];
   $("#caption-status").textContent = chapter.mode === "exterior" ? (index === 4 ? localized.cad : localized.exterior) : localized.conceptual;
-  $("#model-disclosure").textContent = reducedMotion.matches || forceStatic ? localized.static : localized.scroll;
-  ticks.forEach((tick, i) => tick.classList.toggle("is-active", i === index));
+  chapterButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  timeline.setAttribute("aria-valuetext", chapter.title);
+  if (!loaded || staticView) poster.src = `assets/3d/chapter-${index + 1}.webp`;
+  activeChapter = index;
+}
+
+function localizeControls() {
+  $("#model-disclosure").textContent = scrolling ? t("Exit scroll mode") : languageCopy().scroll;
+  scrollMode.setAttribute("aria-pressed", String(scrolling));
+  status.textContent = staticView ? languageCopy().static : loaded ? "" : t("Loading 3D models");
 }
 
 function localizePanel() {
@@ -209,7 +181,8 @@ function localizePanel() {
   $("#film-heading").textContent = localized.heading;
   $("#film-description").textContent = localized.description;
   $("#evidence-link").textContent = localized.evidence;
-  setLabel(Math.min(chapters.length - 1, Math.floor(progress * chapters.length)), 0);
+  setLabel(Math.min(chapters.length - 1, Math.floor(progress * chapters.length)));
+  localizeControls();
 }
 
 function animateChapter(index, local) {
@@ -254,12 +227,12 @@ function animateChapter(index, local) {
 
 function updateScene() {
   scheduled = false;
-  if (!renderer || !loaded || document.hidden || exporting) return;
+  if (!renderer || !loaded || document.hidden || staticView) return;
   progress = getProgress();
   renderAt(progress);
 }
 
-function renderAt(value, targetRenderer = renderer, isExport = false) {
+function renderAt(value, targetRenderer = renderer) {
   progress = clamp(value);
   const q = progress * chapters.length;
   let active = Math.min(chapters.length - 1, Math.floor(q + 0.00001));
@@ -267,31 +240,11 @@ function renderAt(value, targetRenderer = renderer, isExport = false) {
 
   // At the exact end of the sequence hold the last complete exterior.
   if (progress >= 0.99999) { active = chapters.length - 1; local = 1; }
-  // Keep product silhouettes clean. Each chapter fades through the stage color;
-  // transparent models never overlap as a ghosted double exposure.
-  groups.forEach((group, i) => {
-    group.visible = i === active;
-  });
-  const transitionIn = active > 0 ? smooth(0, .10, local) : 1;
-  const transitionOut = active < chapters.length - 1 ? 1 - smooth(.90, 1, local) : 1;
-  const transitionOpacity = Math.min(transitionIn, transitionOut);
-  canvas.style.opacity = String(transitionOpacity);
-  $(".model-caption").style.opacity = String(transitionOpacity);
-  setLabel(active, local);
-
-  if (!isExport && (reducedMotion.matches || forceStatic)) {
-    active = 0;
-    local = 0;
-    groups.forEach((group, i) => {
-      group.visible = i === 0;
-      group.rotation.set(0, 0, 0);
-    });
-    animateChapter(0,0);
-  } else {
-    animateChapter(active, local);
-  }
-  if (progressLine) progressLine.style.transform = `scaleX(${progress})`;
-  if (!isExport && $('#review-timeline')) $('#review-timeline').value = String(progress);
+  if (active !== activeChapter) setLabel(active);
+  groups.forEach((group, i) => { group.visible = i === active; });
+  // Keep the model visible even if the user stops exactly on a chapter boundary.
+  animateChapter(active, local);
+  timeline.value = String(progress);
   const start = performance.now();
   targetRenderer.render(scene, camera);
   frameTimes.push(performance.now()-start);
@@ -390,13 +343,8 @@ function styleProduct(root, grain) {
 
 async function boot() {
   try {
-    localizePanel();
-    window.addEventListener("aztexnogaz:languagechange", localizePanel);
-    setupReviewControls();
-    if (forceStatic) document.body.classList.add('static-review');
-    if (reviewOptions.get('webgl') === 'off' || forceStatic || reducedMotion.matches) {
-      document.body.classList.add('static-review');
-      $('#model-disclosure').textContent=languageCopy().static;
+    if (!canvas.getContext("webgl2", { alpha: true, antialias: !smallScreen.matches })) {
+      usePosters();
       return;
     }
     const THREE = await import("three");
@@ -467,18 +415,14 @@ async function boot() {
       cacheHooks(holder);
     }
     groups[0].visible = true;
-    poster.hidden = true;
     canvas.classList.add("is-ready");
     loaded = true;
     resize();
-    window.addEventListener("scroll", invalidate, { passive: true });
-    window.addEventListener("resize", resize, { passive: true });
+    new ResizeObserver(resize).observe(canvas);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) invalidate(); });
-    reducedMotion.addEventListener?.("change", invalidate);
-    smallScreen.addEventListener?.("change", resize);
-    invalidate();
-    const preset = Number(reviewOptions.get('frame'));
-    if(reviewOptions.has('frame') && Number.isFinite(preset)) goToProgress(preset);
+    updateMode();
+    const preset = Number(reviewOptions.get("frame"));
+    if (reviewOptions.has("frame") && Number.isFinite(preset)) goToProgress(preset, true);
 
     window.aztexnoqazPreview = {
       products: chapters.map(({ key, title, mode }) => ({ key, title, mode })),
@@ -486,31 +430,81 @@ async function boot() {
       get dpr() { return renderer.getPixelRatio(); },
       get progress() { return progress; },
       get loaded() { return loaded; },
-      setProgress(value) {
-        const { start, travel } = progressRange();
-        window.scrollTo({ top: start + clamp(value) * travel, behavior: "instant" });
-        invalidate();
-      },
+      setProgress(value) { goToProgress(value, true); },
       dispose() { cancelAnimationFrame(raf); renderer.dispose(); pmrem?.dispose(); }
     };
     window.dispatchEvent(new CustomEvent("aztexnoqaz-preview-ready"));
   } catch (error) {
-    $("#model-disclosure").textContent = `STATİK 3D POSTER · ${String(error?.message || error).slice(0, 68)}`;
-    console.error("The local 3D catalog could not load; the rendered 3D poster remains visible.", error);
+    usePosters();
+    console.warn("Using the static catalogue views.", error);
   }
 }
 
-window.addEventListener("scroll", invalidate, { passive: true });
-window.addEventListener("resize", invalidate, { passive: true });
-
-function goToProgress(value) {
-  const { start, travel } = progressRange();
-  window.scrollTo({top:start + clamp(value)*travel,behavior:'instant'});
-  invalidate();
+function usePosters() {
+  webglUnavailable = true;
+  updateMode();
 }
 
-function setupReviewControls() {
-  document.querySelectorAll('[data-chapter]').forEach(button=>button.addEventListener('click',()=>goToProgress((Number(button.dataset.chapter)+.62)/6)));
-  $('#review-timeline')?.addEventListener('input',e=>goToProgress(Number(e.target.value)));
+function updateMode() {
+  staticView = webglUnavailable || reducedMotion.matches;
+  if (staticView && scrolling) toggleScroll(false);
+  const interactive = loaded && !staticView;
+  canvas.hidden = staticView;
+  poster.hidden = interactive;
+  $(".viewer-controls").hidden = !interactive;
+  localizePanel();
+  if (interactive) {
+    resize();
+    invalidate();
+  } else if (!staticView && !started) {
+    if (reviewOptions.has("frame")) startViewer();
+    else observer.observe(stage);
+  }
 }
-boot();
+
+function startViewer() {
+  if (started || staticView) return;
+  started = true;
+  observer.disconnect();
+  boot();
+}
+
+// Catalogue-only visits need neither Three.js nor the large model.
+const observer = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) startViewer();
+}, { rootMargin: "160px" });
+
+function goToProgress(value, reveal = false) {
+  progress = clamp(value);
+  if (scrolling) {
+    const { start, travel } = progressRange();
+    window.scrollTo({ top: start + progress * travel, behavior: "instant" });
+  } else if (reveal) {
+    stage.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  if (!loaded || staticView) setLabel(Math.min(chapters.length - 1, Math.floor(progress * chapters.length)));
+  else invalidate();
+}
+
+function toggleScroll(enabled) {
+  scrolling = enabled;
+  sequence.classList.toggle("scrolling", enabled);
+  if (enabled) window.addEventListener("scroll", invalidate, { passive: true });
+  else window.removeEventListener("scroll", invalidate);
+  localizeControls();
+  goToProgress(progress, true);
+}
+
+function initializeViewer() {
+  window.addEventListener("aztexnogaz:languagechange", localizePanel);
+  chapterButtons.forEach((button, index) => {
+    button.addEventListener("click", () => goToProgress((index + .62) / chapters.length));
+  });
+  timeline.addEventListener("input", () => goToProgress(Number(timeline.value)));
+  scrollMode.addEventListener("click", () => toggleScroll(!scrolling));
+  canvas.addEventListener("webglcontextlost", usePosters);
+  reducedMotion.addEventListener("change", updateMode);
+  updateMode();
+}
+
+initializeViewer();

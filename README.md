@@ -49,9 +49,29 @@ There is no frontend build step. Product edits, quotation requests, user
 access, mappings, and inventory are stored in D1 and update without a code
 deployment.
 
+## Frontend maintenance
+
+The public page shows the first six items, with the full catalogue available
+through View all, search or filters. Product links use the complete dataset.
+The default product images stay in place for editing and detail views. Add a
+matching WebP under `assets/catalogue/` for each seed JPEG or PNG. Also provide
+a full-size WebP alongside each PNG. Uploaded `/media/` URLs pass through
+unchanged. Run `npm test` to check the image variants.
+
+The six original models load near `#scroll-sequence` in `hero-3d.js`.
+Chapter buttons, the timeline and optional scroll mode share the same progress
+state. Reduced motion, `?motion=static` and unavailable WebGL use the six
+`assets/3d/chapter-*.webp` stills. Update these when changing the models.
+
+Manrope and Noto Sans Georgian are served from `assets/fonts/`. The local
+Lucide subset in `vendor/lucide/` contains the icons used in both interfaces.
+Keep the accompanying licenses. Bump the versioned public and staff CSS and
+JavaScript URLs together when changing them.
+
 ## Local Setup
 
-Prerequisites are Node.js, Wrangler, Python 3, and a local D1 database.
+Use a current Node.js LTS with JSON import attributes, Wrangler, Python 3,
+and a local D1 database.
 
 ```bash
 npx wrangler d1 migrations apply DB --local
@@ -336,8 +356,9 @@ confirmation, rollback, language switching, and desktop/mobile layouts.
   file. See [3d-evidence-ledger.md](3d-evidence-ledger.md) for product sources,
   variant limits, and scope of accuracy. The interactive sequence uses the
   web-ready GLB.
-- The refinery background was generated for this site as an original visual
-  plate. It is illustrative and does not depict an AzTexnoQaz facility.
+- The valve, technical specialist and refinery scenes are generated
+  illustrations. They do not document AzTexnoQaz facilities or personnel.
+  Catalogue records and manufacturer marks are supplied separately.
 - No cloud workbook source or credentials are currently configured, so daily
   automatic synchronization is intentionally inactive.
 - The public product experience uses shareable query URLs rather than

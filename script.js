@@ -69,12 +69,14 @@ const navLinks = document.querySelector("#main-menu");
 const headerLanguagePicker = document.querySelector("#language-picker");
 const railControls = document.querySelector(".rail-controls");
 const mobileHeader = window.matchMedia("(max-width: 700px)");
-function placeLanguagePicker() {
+function placeResponsiveControls() {
   if (mobileHeader.matches) navToggle.before(headerLanguagePicker);
-  else railControls.prepend(headerLanguagePicker);
+  else railControls.append(headerLanguagePicker);
+  const viewToggle = document.querySelector(".catalog-view-toggle");
+  document.querySelector(mobileHeader.matches ? ".result-line" : ".catalog-toolbar").append(viewToggle);
 }
-placeLanguagePicker();
-mobileHeader.addEventListener?.("change", placeLanguagePicker);
+placeResponsiveControls();
+mobileHeader.addEventListener?.("change", placeResponsiveControls);
 const staffAccess = document.querySelector("#staff-access");
 const editorBar = document.querySelector("#editor-bar");
 const editorEmail = document.querySelector("#editor-email");
@@ -112,6 +114,10 @@ const confirmCancel = document.querySelector("#confirm-cancel");
 const confirmDelete = document.querySelector("#confirm-delete");
 const editorToast = document.querySelector("#editor-toast");
 
+const clearFilters = document.querySelector("#clear-filters");
+const showAll = document.querySelector("#show-all");
+const previewSize = 6;
+let expandedCatalog = false;
 let activeFilter = "all";
 let activeCatalogView = "grid";
 let activeModalProduct = null;
@@ -230,6 +236,13 @@ function productMatches(product, query) {
   return haystack.includes(query.trim().toLowerCase());
 }
 
+function productImage(url, thumbnail = false) {
+  const match = /^assets\/([a-z0-9-]+)\.(jpeg|png)$/.exec(url);
+  if (!match) return url;
+  if (thumbnail) return `assets/catalogue/${match[1]}.webp`;
+  return match[2] === "png" ? `assets/${match[1]}.webp` : url;
+}
+
 function productCard(product) {
   const displayProduct = localizedProduct(product);
   const tagMarkup = (displayProduct.tags || []).slice(0, 3).map((tag) => `<span>${escapeHtml(tag)}</span>`).join("");
@@ -255,7 +268,7 @@ function productCard(product) {
     <article class="product-card" data-id="${escapeHtml(product.id)}">
       ${editorActions}
       <button class="product-image-button" type="button" data-detail="${escapeHtml(product.id)}" aria-label="${escapeHtml(t("View details for {name}", { name: displayProduct.name }))}">
-        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(displayProduct.name)}" loading="lazy" decoding="async" />
+        <img src="${escapeHtml(productImage(product.image, true))}" alt="${escapeHtml(displayProduct.name)}" loading="lazy" decoding="async" />
       </button>
       <div class="product-body">
         <div class="product-meta">
@@ -311,7 +324,21 @@ function renderProducts() {
   syncInventoryVisibility();
   const visibleProducts = getVisibleProducts();
   grid.classList.toggle("list-view", activeCatalogView === "list");
-  grid.innerHTML = visibleProducts.map(productCard).join("");
+  const filtered = activeFilter !== "all" || searchInput.value.trim()
+    || brandFilter.value !== "all" || availabilityFilter.value !== "all";
+  clearFilters.hidden = !filtered;
+  showAll.hidden = Boolean(filtered || editorSession || expandedCatalog || visibleProducts.length <= previewSize);
+  showAll.querySelector("span").textContent = `(${visibleProducts.length})`;
+  filterButtons.forEach((button) => {
+    const active = button.dataset.filter === activeFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const displayed = showAll.hidden ? visibleProducts : visibleProducts.slice(0, previewSize);
+  grid.setAttribute("aria-busy", "false");
+  grid.innerHTML = displayed.length
+    ? displayed.map(productCard).join("")
+    : `<p class="catalog-error">${escapeHtml(t("No matching products"))}</p>`;
   count.textContent = t(visibleProducts.length === 1 ? "{count} product" : "{count} products", {
     count: visibleProducts.length,
   });
@@ -358,6 +385,11 @@ function renderCategories() {
     accessories: "Components, filters and spare parts",
     cabinets: "Integrated gas cabinet solutions",
   };
+  const symbols = {
+    metering: "gauge", regulators: "settings-2", conversion: "arrow-left-right",
+    valves: "valve", hvac: "air-vent", modems: "radio",
+    accessories: "wrench", cabinets: "panels-top-left",
+  };
   const grouped = products.reduce((map, product) => {
     if (!map.has(product.category)) map.set(product.category, []);
     map.get(product.category).push(product);
@@ -365,21 +397,29 @@ function renderCategories() {
   }, new Map());
   categoryGrid.innerHTML = [...grouped.entries()].map(([category, items]) => `
     <button class="category-card" type="button" data-category-jump="${escapeHtml(category)}">
-      <img src="${escapeHtml(items[0].image)}" alt="" loading="lazy" decoding="async" />
+      <i data-lucide="${symbols[category] || "boxes"}"></i>
       <span>
-        <small>${escapeHtml(t("{count} products", { count: items.length }))}</small>
+        <small>${escapeHtml(t(items.length === 1 ? "{count} product" : "{count} products", { count: items.length }))}</small>
         <strong>${escapeHtml(categoryLabel(category))}</strong>
         <em>${escapeHtml(t(descriptions[category] || "Industrial product solutions"))}</em>
       </span>
       <i data-lucide="arrow-up-right"></i>
     </button>
   `).join("");
+  if (grouped.size % 2 === 1) {
+    categoryGrid.insertAdjacentHTML("beforeend", `
+      <button class="category-card category-all" type="button" data-category-jump="all">
+        <i data-lucide="boxes"></i>
+        <span><strong>${escapeHtml(t("View all"))}</strong><small>${escapeHtml(t("{count} products", { count: products.length }))}</small></span>
+        <i data-lucide="arrow-up-right"></i>
+      </button>
+    `);
+  }
   categoryGrid.querySelectorAll("[data-category-jump]").forEach((button) => {
     button.addEventListener("click", () => {
-      activeFilter = button.dataset.categoryJump;
-      filterButtons.forEach((item) => item.classList.toggle("active", item.dataset.filter === activeFilter));
-      renderProducts();
-      document.querySelector("#products").scrollIntoView({ behavior: "smooth", block: "start" });
+      resetFilters(button.dataset.categoryJump);
+      document.querySelector("#products").focus({ preventScroll: true });
+      document.querySelector("#products").scrollIntoView({ block: "start" });
     });
   });
   refreshIcons();
@@ -403,14 +443,14 @@ function requestProductQuote(productId) {
   quoteMessage.value = t("I am interested in {name}. Please send price, availability and technical options.", {
     name: displayProduct.name,
   });
-  document.querySelector("#buy").scrollIntoView({ behavior: "smooth", block: "start" });
-  setTimeout(() => quoteMessage.focus({ preventScroll: true }), 450);
+  quoteProduct.focus({ preventScroll: true });
+  quoteForm.scrollIntoView({ block: "start" });
 }
 
 function renderProductModalContent(product) {
   const displayProduct = localizedProduct(product);
   const availability = product.availability || { status: "unavailable", quantity: null };
-  modalImage.src = product.image;
+  modalImage.src = productImage(product.image);
   modalImage.alt = displayProduct.name;
   modalCategory.textContent = `${categoryLabel(product.category)} | ${product.brand}`;
   modalTitle.textContent = displayProduct.name;
@@ -443,6 +483,7 @@ function renderQuoteItems() {
 }
 
 function addCurrentQuoteProduct() {
+  if (!quoteQuantity.reportValidity()) return;
   const product = products.find((item) => item.id === quoteProduct.value);
   if (!product) {
     setFormMessage(quoteFormStatus, t("Choose a product before adding it."), true);
@@ -662,14 +703,14 @@ async function loadProducts() {
 
 async function checkEditorSession() {
   try {
-    const response = await fetch("/api/auth/session", {
+    const response = await fetch("/api/auth/session?optional=1", {
       cache: "no-store",
       credentials: "same-origin",
       headers: { Accept: "application/json" },
     });
     if (!response.ok) return;
     const body = await response.json();
-    await activateEditorSession(body.editor);
+    if (body.editor) await activateEditorSession(body.editor);
   } catch {
     editorSession = null;
   }
@@ -1592,11 +1633,27 @@ async function removeEditor(email) {
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
-    filterButtons.forEach((item) => item.classList.toggle("active", item === button));
     renderProducts();
   });
 });
 
+function resetFilters(category = "all") {
+  activeFilter = category;
+  searchInput.value = "";
+  brandFilter.value = "all";
+  availabilityFilter.value = "all";
+  renderProducts();
+}
+
+clearFilters.addEventListener("click", () => {
+  resetFilters();
+  searchInput.focus();
+});
+showAll.addEventListener("click", () => {
+  expandedCatalog = true;
+  renderProducts();
+  grid.children[previewSize]?.querySelector("[data-detail]")?.focus();
+});
 searchInput.addEventListener("input", renderProducts);
 availabilityFilter?.addEventListener("change", renderProducts);
 brandFilter?.addEventListener("change", renderProducts);
@@ -1662,17 +1719,108 @@ modal.addEventListener("close", () => {
   }
 });
 
-navToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  navToggle.setAttribute("aria-expanded", String(isOpen));
-});
-
-navLinks.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    navToggle.setAttribute("aria-expanded", "false");
+function initializeNavigation() {
+  const group = navLinks.querySelector(".nav-group");
+  const submenuToggle = group.querySelector("button");
+  const setOpen = (panel, toggle, open) => {
+    panel.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  const closeMenus = () => {
+    setOpen(group, submenuToggle, false);
+    setOpen(navLinks, navToggle, false);
+  };
+  navToggle.addEventListener("click", () => setOpen(navLinks, navToggle, !navLinks.classList.contains("open")));
+  submenuToggle.addEventListener("click", () => setOpen(group, submenuToggle, !group.classList.contains("open")));
+  document.addEventListener("click", (event) => {
+    if (!navToggle.contains(event.target) && !submenuToggle.contains(event.target)) closeMenus();
   });
-});
+  document.addEventListener("focusin", (event) => {
+    if (!group.contains(event.target)) setOpen(group, submenuToggle, false);
+    if (!navLinks.contains(event.target) && event.target !== navToggle) closeMenus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (group.classList.contains("open")) submenuToggle.focus();
+    else if (navLinks.classList.contains("open")) navToggle.focus();
+    closeMenus();
+  });
+  window.matchMedia("(max-width: 1200px)").addEventListener("change", closeMenus);
+  document.querySelector(".rail-search").addEventListener("click", (event) => {
+    event.preventDefault();
+    if (location.hash !== "#products") history.pushState(null, "", "#products");
+    searchInput.focus({ preventScroll: true });
+    document.querySelector("#products").scrollIntoView();
+  });
+
+  const links = [...navLinks.querySelectorAll("a")];
+  const sections = [...document.querySelectorAll("main section[id]")];
+  function updateLocation() {
+    const current = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * .35).at(-1);
+    const id = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      ? "contact" : current?.id || "top";
+    for (const link of links) {
+      const currentLink = link.hash === "#" + id;
+      if (currentLink === link.hasAttribute("aria-current")) continue;
+      if (currentLink) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  let scheduled = false;
+  window.addEventListener("scroll", () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      updateLocation();
+      scheduled = false;
+    });
+  }, { passive: true });
+  updateLocation();
+}
+
+function initializeHighlights() {
+  const hero = document.querySelector(".hero");
+  const slides = [...hero.querySelectorAll(".hero-slide")];
+  const photos = [...hero.querySelectorAll(".hero-photo")];
+  function changeSlide(step) {
+    const index = (Number(hero.dataset.slide) + step + slides.length) % slides.length;
+    hero.dataset.slide = index;
+    hero.querySelector(".slide-count span").textContent = String(index + 1).padStart(2, "0");
+    if (!photos[index].hasAttribute("src")) photos[index].src = photos[index].dataset.photo;
+    slides.forEach((slide, i) => {
+      slide.toggleAttribute("inert", i !== index);
+      photos[i].hidden = i !== index;
+    });
+  }
+  hero.querySelectorAll("[data-step]").forEach(button => {
+    button.addEventListener("click", () => changeSlide(Number(button.dataset.step)));
+  });
+  let start;
+  hero.addEventListener("touchstart", event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  hero.addEventListener("touchend", event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const distance = start.clientX - end.clientX;
+    if (Math.abs(distance) > 65 && Math.abs(start.clientY - end.clientY) < 40) changeSlide(Math.sign(distance));
+    start = null;
+  });
+}
+
+initializeNavigation();
+initializeHighlights();
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const reveals = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("image-arrival");
+      reveals.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll(".feature-image, .about-image, .brand-strip").forEach(node => reveals.observe(node));
+}
 
 addProductButton.addEventListener("click", () => openProductEditor());
 manageEditorsButton.addEventListener("click", openAccessModal);
@@ -1831,6 +1979,7 @@ async function initializeSite() {
   try {
     await loadProducts();
   } catch (error) {
+    grid.setAttribute("aria-busy", "false");
     count.textContent = t("Catalog unavailable");
     grid.innerHTML = `<p class="catalog-error">${escapeHtml(error.message)}</p>`;
     refreshIcons();
@@ -1855,13 +2004,16 @@ function initializeReferences() {
   const controls = section.querySelector(".references-controls");
   const toggle = section.querySelector("#references-toggle");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const clone = list.cloneNode(true);
-  clone.classList.add("references-clone");
-  clone.setAttribute("aria-hidden", "true");
-  // Repeated cards stay clickable, but are excluded from keyboard/AT duplication.
-  clone.querySelectorAll("a").forEach(link => link.setAttribute("tabindex", "-1"));
-  clone.removeAttribute("aria-label");
-  track.append(clone);
+  function appendDuplicate() {
+    const clone = list.cloneNode(true);
+    clone.classList.add("references-clone");
+    clone.setAttribute("aria-hidden", "true");
+    // Repeated cards stay clickable, but are excluded from keyboard/AT duplication.
+    clone.querySelectorAll("a").forEach(link => link.setAttribute("tabindex", "-1"));
+    clone.removeAttribute("aria-label");
+    track.append(clone);
+  }
+
   let expanded = false;
   let inView = false;
 
@@ -1874,6 +2026,7 @@ function initializeReferences() {
 
   function sync() {
     const reduced = reducedMotion.matches;
+    if (!reduced && inView && track.children.length === 1) appendDuplicate();
     section.classList.toggle("references-enhanced", !reduced);
     section.classList.toggle("references-expanded", expanded && !reduced);
     section.dataset.running = String(!reduced && !expanded && inView && !document.hidden);
@@ -1895,11 +2048,11 @@ function initializeReferences() {
   reducedMotion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("aztexnogaz:languagechange", sync);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }, { rootMargin: "80px" }).observe(section);
-  } else {
-    inView = true;
-  }
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+
+    sync();
+  }, { rootMargin: "160px" }).observe(section);
   if ("ResizeObserver" in window) new ResizeObserver(measure).observe(list);
   else window.addEventListener("resize", measure);
   sync();

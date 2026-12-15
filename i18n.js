@@ -9,14 +9,30 @@
 
   const aboutImages = {
     az: "assets/about-aztexnogaz.jpeg",
-    en: "assets/about/about-en.png",
-    tr: "assets/about/about-tr.png",
-    ru: "assets/about/about-ru.png",
-    ka: "assets/about/about-ka.png",
+    en: "assets/about/about-en.webp",
+    tr: "assets/about/about-tr.webp",
+    ru: "assets/about/about-ru.webp",
+    ka: "assets/about/about-ka.webp",
   };
 
   // Active values are ordered as Azerbaijani, English, Turkish, Russian, Georgian.
   const rows = {
+    "Industrial equipment": ["Sənaye avadanlıqları", "Industrial equipment", "Endüstriyel ekipman", "Промышленное оборудование", "სამრეწველო აღჭურვილობა"],
+    "3D showcase": ["3D təqdimat", "3D showcase", "3D sunum", "3D-обзор", "3D დათვალიერება"],
+    "Previous slide": ["Əvvəlki slayd", "Previous slide", "Önceki slayt", "Предыдущий слайд", "წინა სლაიდი"],
+    "Next slide": ["Növbəti slayd", "Next slide", "Sonraki slayt", "Следующий слайд", "შემდეგი სლაიდი"],
+    "Clear filters": ["Filtrləri sıfırla", "Clear filters", "Filtreleri temizle", "Сбросить фильтры", "ფილტრების გასუფთავება"],
+    "Loading products": ["Məhsullar yüklənir", "Loading products", "Ürünler yükleniyor", "Загрузка продукции", "პროდუქცია იტვირთება"],
+    "Loading 3D models": ["3D modellər yüklənir", "Loading 3D models", "3D modeller yükleniyor", "Загрузка 3D-моделей", "3D მოდელები იტვირთება"],
+    "Exit scroll mode": ["Sürüşdürmə rejimindən çıx", "Exit scroll mode", "Kaydırma modundan çık", "Выйти из прокрутки", "გადახვევის რეჟიმიდან გამოსვლა"],
+    "No matching products": ["Uyğun məhsul tapılmadı", "No matching products", "Eşleşen ürün bulunamadı", "Ничего не найдено", "პროდუქცია ვერ მოიძებნა"],
+    "Choose a 3D product": ["3D məhsul seçin", "Choose a 3D product", "3D ürün seçin", "Выберите 3D-модель", "აირჩიეთ 3D მოდელი"],
+    "AzTexnoQaz product showcase": ["AzTexnoQaz məhsullarının təqdimatı", "AzTexnoQaz product showcase", "AzTexnoQaz ürün tanıtımı", "Витрина AzTexnoQaz", "AzTexnoQaz-ის პროდუქცია"],
+    "Equipment by application": ["Tətbiq sahəsinə görə avadanlıqlar", "Equipment by application", "Uygulamaya göre ekipmanlar", "Оборудование по применению", "აღჭურვილობა დანიშნულების მიხედვით"],
+    "Select a category to see the products in it.": ["Məhsullara baxmaq üçün kateqoriya seçin.", "Select a category to see the products in it.", "Ürünleri görmek için bir kategori seçin.", "Выберите категорию для просмотра продукции.", "პროდუქციის სანახავად აირჩიეთ კატეგორია."],
+    "Explore our products": ["Məhsullarımız", "Explore our products", "Ürünlerimiz", "Наша продукция", "ჩვენი პროდუქცია"],
+    "Compare models and specifications, then add the equipment you need to a quotation request.": ["Modelləri və texniki göstəriciləri müqayisə edin, seçdiyiniz avadanlıqları qiymət sorğusuna əlavə edin.", "Compare models and specifications, then add the equipment you need to a quotation request.", "Modelleri ve teknik özellikleri karşılaştırın, seçtiğiniz ekipmanı teklif talebinize ekleyin.", "Сравните модели и характеристики и добавьте нужное оборудование в запрос цены.", "შეადარეთ მოდელები და მახასიათებლები და დაამატეთ სასურველი აღჭურვილობა მოთხოვნაში."],
+    "Gas metering, pressure regulation and control equipment for industrial projects across Azerbaijan.": ["Azərbaycanda sənaye layihələri üçün qazın ölçülməsi, təzyiqin tənzimlənməsi və nəzarət avadanlıqları.", "Gas metering, pressure regulation and control equipment for industrial projects across Azerbaijan.", "Azerbaycan genelindeki endüstriyel projeler için gaz ölçüm, basınç düzenleme ve kontrol ekipmanları.", "Оборудование для учёта газа, регулирования давления и контроля на промышленных объектах Азербайджана.", "გაზის აღრიცხვის, წნევის რეგულირებისა და კონტროლის აღჭურვილობა სამრეწველო პროექტებისთვის აზერბაიჯანში."],
     "Enelsan official website": ["Enelsan rəsmi veb-saytı", "Enelsan official website", "Enelsan resmi web sitesi", "Официальный сайт Enelsan", "Enelsan-ის ოფიციალური ვებსაიტი"],
     "See our latest products on Instagram": ["Ən son məhsullarımızı Instagram-da kəşf edin", "See our latest products on Instagram", "En yeni ürünlerimizi Instagram'da keşfedin", "Наши новинки в Instagram", "ნახეთ ჩვენი უახლესი პროდუქტები Instagram-ზე"],
     "Explore product photos, equipment highlights and company updates.": ["Məhsul şəkilləri, avadanlıqlar və şirkət yenilikləri ilə tanış olun.", "Explore product photos, equipment highlights and company updates.", "Ürün fotoğraflarını, ekipmanları ve şirket haberlerini inceleyin.", "Фотографии продукции, обзоры оборудования и новости компании.", "დაათვალიერეთ პროდუქციის ფოტოები, გაეცანით მოწყობილობებსა და კომპანიის სიახლეებს."],
@@ -30,11 +46,9 @@
     "Industrial Gas Measurement and Control Solutions": ["Sənaye qaz ölçmə və idarəetmə həlləri", "Industrial Gas Measurement and Control Solutions", "Endüstriyel Gaz Ölçüm ve Kontrol Çözümleri", "Решения для промышленного учета и управления газом", "სამრეწველო გაზის აღრიცხვისა და მართვის გადაწყვეტილებები"],
     "Equipment for gas measurement, pressure regulation, volume conversion, monitoring, filtration, valves, telemetry and industrial control, supported through technical selection and confirmed quotations.": ["Qaz ölçülməsi, təzyiq tənzimlənməsi, həcm korreksiyası, monitorinq, filtrasiya, klapanlar, telemetriya və sənaye idarəetməsi üçün avadanlıqlar; texniki seçim və təsdiqlənmiş qiymət təklifləri ilə dəstəklənir.", "Equipment for gas measurement, pressure regulation, volume conversion, monitoring, filtration, valves, telemetry and industrial control, supported through technical selection and confirmed quotations.", "Gaz ölçümü, basınç regülasyonu, hacim düzeltme, izleme, filtrasyon, vanalar, telemetri ve endüstriyel kontrol ekipmanları; teknik seçim ve onaylı teklifler ile desteklenir.", "Оборудование для учета газа, регулирования давления, коррекции объема, мониторинга, фильтрации, клапанов, телеметрии и промышленного управления с техническим подбором и подтвержденными предложениями.", "მოწყობილობები გაზის აღრიცხვის, წნევის რეგულირების, მოცულობის კორექციის, მონიტორინგის, ფილტრაციის, სარქველების, ტელემეტრიისა და სამრეწველო მართვისთვის, ტექნიკური შერჩევითა და დადასტურებული შეთავაზებებით."],
     "Request a quotation": ["Qiymət təklifi al", "Request a quotation", "Fiyat teklifi iste", "Запросить предложение", "ფასის შეთავაზების მოთხოვნა"],
-    "Contact technical sales": ["Texniki satışla əlaqə", "Contact technical sales", "Teknik satışla iletişim", "Связаться с техническим отделом продаж", "ტექნიკურ გაყიდვებთან დაკავშირება"],
+    "Contact technical sales": ["Texniki satışla əlaqə", "Technical sales", "Teknik satışla iletişim", "Отдел продаж", "ტექნიკურ გაყიდვებთან დაკავშირება"],
     "Latest stock report": ["Son anbar hesabatı", "Latest stock report", "Son stok raporu", "Последний складской отчет", "მარაგების ბოლო ანგარიში"],
     "Equipment categories": ["Avadanlıq kateqoriyaları", "Equipment categories", "Ekipman kategorileri", "Категории оборудования", "მოწყობილობების კატეგორიები"],
-    "Browse the real catalogue by application": ["Real kataloqu tətbiq sahəsinə görə nəzərdən keçirin", "Browse the real catalogue by application", "Gerçek kataloğu kullanım alanına göre inceleyin", "Просмотрите реальный каталог по применению", "დაათვალიერეთ რეალური კატალოგი გამოყენების მიხედვით"],
-    "Category counts are calculated from published product records and update with the catalogue.": ["Kateqoriya sayları yayımlanmış məhsul qeydlərindən hesablanır və kataloqla birlikdə yenilənir.", "Category counts are calculated from published product records and update with the catalogue.", "Kategori sayıları yayınlanmış ürün kayıtlarından hesaplanır ve katalogla birlikte güncellenir.", "Количество в категориях рассчитывается по опубликованным товарам и обновляется вместе с каталогом.", "კატეგორიების რაოდენობა გამოქვეყნებული პროდუქტებიდან ითვლება და კატალოგთან ერთად ახლდება."],
     "Search name, model, SKU, code or brand": ["Ad, model, SKU, kod və ya brend axtarın", "Search name, model, SKU, code or brand", "Ad, model, SKU, kod veya marka ara", "Поиск по названию, модели, SKU, коду или бренду", "მოძებნეთ სახელი, მოდელი, SKU, კოდი ან ბრენდი"],
     "Availability": ["Mövcudluq", "Availability", "Stok durumu", "Наличие", "ხელმისაწვდომობა"],
     "All availability": ["Bütün mövcudluq halları", "All availability", "Tüm stok durumları", "Все статусы наличия", "ყველა სტატუსი"],
@@ -129,8 +143,6 @@
     "Partner brands": ["Tərəfdaş brendlər", "Partner brands", "İş ortağı markalar", "Бренды-партнеры", "პარტნიორი ბრენდები", "برندهای همکار"],
     "Brands represented in the catalog": ["Kataloqda təqdim olunan brendlər", "Brands represented in the catalog", "Katalogdaki markalar", "Бренды в каталоге", "კატალოგში წარმოდგენილი ბრენდები", "برندهای موجود در کاتالوگ"],
     "Product catalog": ["Məhsul kataloqu", "Product catalog", "Ürün kataloğu", "Каталог продукции", "პროდუქციის კატალოგი", "کاتالوگ محصولات"],
-    "Choose the product line you need": ["Ehtiyacınız olan məhsul xəttini seçin", "Choose the product line you need", "İhtiyacınız olan ürün grubunu seçin", "Выберите нужную линейку продукции", "აირჩიეთ სასურველი პროდუქტის ხაზი", "گروه محصول مورد نیاز را انتخاب کنید"],
-    "Browse the supplied AzTexnoQaz product images, open details, then request a quote with the product name already prepared.": ["AzTexnoQaz məhsullarının şəkillərinə baxın, detalları açın və məhsul adı hazır şəkildə qiymət təklifi istəyin.", "Browse the supplied AzTexnoQaz product images, open details, then request a quote with the product name already prepared.", "AzTexnoQaz ürün görsellerini inceleyin, ayrıntıları açın ve ürün adı hazır şekilde teklif isteyin.", "Просмотрите изображения продукции AzTexnoQaz, откройте подробности и запросите предложение с уже указанным названием товара.", "დაათვალიერეთ AzTexnoQaz-ის პროდუქციის ფოტოები, გახსენით დეტალები და მოითხოვეთ ფასი უკვე მითითებული პროდუქტით.", "تصاویر محصولات AzTexnoQaz را ببینید، جزئیات را باز کنید و با نام محصول آماده درخواست قیمت بدهید."],
     "Product filters": ["Məhsul filtrləri", "Product filters", "Ürün filtreleri", "Фильтры продукции", "პროდუქციის ფილტრები", "فیلترهای محصول"],
     "Search products or brands": ["Məhsul və ya brend axtarın", "Search products or brands", "Ürün veya marka ara", "Поиск продукции или бренда", "მოძებნეთ პროდუქტი ან ბრენდი", "جستجوی محصول یا برند"],
     "Filter products by category": ["Məhsulları kateqoriyaya görə filtrlə", "Filter products by category", "Ürünleri kategoriye göre filtrele", "Фильтр по категории", "პროდუქციის გაფილტვრა კატეგორიით", "فیلتر محصولات بر اساس دسته"],
@@ -360,7 +372,7 @@
       flag.hidden = false;
     }
     if (code) code.textContent = language.code;
-    document.querySelectorAll("[data-language]").forEach((option) => {
+    document.querySelectorAll("#language-menu [data-language]").forEach((option) => {
       const selected = option.dataset.language === language.id;
       option.classList.toggle("selected", selected);
       option.setAttribute("aria-checked", String(selected));
@@ -390,14 +402,35 @@
     button.addEventListener("click", () => {
       setMenuOpen(button.getAttribute("aria-expanded") !== "true");
     });
-    picker.querySelectorAll("[data-language]").forEach((option) => {
-      option.addEventListener("click", () => applyLanguage(option.dataset.language));
+    const options = [...picker.querySelectorAll("[data-language]")];
+    options.forEach((option) => {
+      option.addEventListener("click", () => {
+        applyLanguage(option.dataset.language);
+        button.focus({ preventScroll: true });
+      });
+    });
+    picker.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      setMenuOpen(true);
+      const current = options.indexOf(event.target);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
+        : current < 0 ? options.findIndex(item => item.classList.contains("selected"))
+        : (current + step + options.length) % options.length;
+      options[next]?.focus();
+    });
+    picker.addEventListener("focusout", (event) => {
+      if (!picker.contains(event.relatedTarget)) setMenuOpen(false);
     });
     document.addEventListener("click", (event) => {
       if (!picker.contains(event.target)) setMenuOpen(false);
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        button.focus();
+      }
     });
   }
 
