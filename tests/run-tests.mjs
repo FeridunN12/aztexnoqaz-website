@@ -335,6 +335,43 @@ test("interior controls stay confined to the three documented conceptual studies
   }
 });
 
+test("one-finger rotation stops for pinches and cancelled touches, then resumes without a jump", async () => {
+  const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
+  const code = viewer.slice(viewer.indexOf("function adjustView("), viewer.indexOf("function bindInspection()"));
+  const shell = Object.assign(new EventTarget(), { clientWidth: 360, clientHeight: 280 });
+  const view = { x: 0, y: 0, yaw: 0, pitch: 0, zoom: 1 };
+  const noop = () => {};
+  runInNewContext(code + "bindModelDrag();", {
+    shell, view, window: new EventTarget(), loaded: true, staticView: false, drag: null,
+    detail: { getAttribute: () => "false" }, previewMovement: noop, settleMovement: noop,
+    invalidate: noop, clamp: (v, min, max) => Math.min(max, Math.max(min, v))
+  });
+  function finger(type, x, id = 1) {
+    shell.dispatchEvent(Object.assign(new Event(type), {
+      pointerId: id, pointerType: "touch", isPrimary: id === 1,
+      button: 0, clientX: x, clientY: 100
+    }));
+  }
+  finger("pointerdown", 50);
+  finger("pointermove", 140);
+  assert.equal(view.yaw, -Math.PI / 2);
+  finger("pointerdown", 240, 2);
+  finger("pointermove", 190);
+  assert.equal(view.yaw, -Math.PI / 2);
+  finger("pointerdown", 250);
+  finger("pointermove", 160);
+  finger("pointercancel", 160);
+  finger("pointermove", 110);
+  assert.equal(view.yaw, 0);
+  view.zoom = 2;
+  finger("pointerdown", 50);
+  finger("pointermove", 140);
+  finger("pointerup", 140);
+  finger("pointermove", 160);
+  assert.equal(view.x, 0.5);
+  assert.equal(view.yaw, 0);
+});
+
 test("late catalogue rendering restores a gallery link without overriding user input or history", async () => {
   const source = await readFile(new URL("../script.js", import.meta.url), "utf8");
   const code = source.slice(source.indexOf("function trackSectionLink()"), source.indexOf("async function initializeSite()"));

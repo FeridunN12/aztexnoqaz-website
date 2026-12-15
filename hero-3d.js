@@ -140,6 +140,7 @@ let webglUnavailable = reviewOptions.get("webgl") === "off" || forceStatic;
 let started = false;
 let nearGallery = false;
 let moving = false;
+let drag;
 let settleTimer;
 let activeChapter = -1;
 
@@ -360,19 +361,23 @@ function invalidate() {
   raf = requestAnimationFrame(updateScene);
 }
 
-// Render fewer pixels during continuous pointer, range and scroll input.
-// Only one full-resolution frame is needed when movement stops.
+// Avoid reallocating the full-size buffers between slow finger movements.
+function settleMovement() {
+  clearTimeout(settleTimer);
+  if (!moving || drag?.touch) return;
+  settleTimer = setTimeout(() => {
+    moving = false;
+    resize();
+  }, 160);
+}
+
 function previewMovement() {
   if (!loaded || staticView) return;
   if (!moving) {
     moving = true;
     resize();
   }
-  clearTimeout(settleTimer);
-  settleTimer = setTimeout(() => {
-    moving = false;
-    resize();
-  }, 160);
+  settleMovement();
   invalidate();
 }
 
@@ -381,7 +386,8 @@ function resize() {
   if (canvas.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
   const width = canvas.clientWidth, height = canvas.clientHeight;
   const limit = Math.sqrt((moving ? 215000 : 1400000) / (width * height));
-  renderer.setDrawingBufferSize(width, height, Math.min(Math.max(window.devicePixelRatio || 1, 1.25), 2, limit));
+  const ratio = moving && drag?.touch ? 1 : clamp(window.devicePixelRatio || 1, 1.25, 2);
+  renderer.setDrawingBufferSize(width, height, Math.min(ratio, limit));
   camera.aspect = width / height;
   invalidate();
 }
@@ -397,7 +403,7 @@ async function boot() {
     const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
       import("three"),
       import("three/addons/loaders/GLTFLoader.js"),
-      import("./product-studio.js?v=20261215-tools2")
+      import("./product-studio.js?v=20261215-touch")
     ]);
     THREE = library;
     scene = new THREE.Scene();
@@ -566,7 +572,7 @@ function updateControls() {
   shell.classList.toggle("magnified", view.zoom > 1);
 }
 
-function adjustView(action, dx = 0, dy = 0) {
+function adjustView(action, dx = 0, dy = 0, touch = false) {
   const priorZoom = view.zoom;
   const zoomed = priorZoom > 1;
   if (action === "detail") {
@@ -584,7 +590,7 @@ function adjustView(action, dx = 0, dy = 0) {
       detail.setAttribute("aria-pressed", "true");
     }
   } else {
-    detail.setAttribute("aria-pressed", "false");
+    if (detail.getAttribute("aria-pressed") === "true") detail.setAttribute("aria-pressed", "false");
     if (action === "reset") centerView();
     if (action === "zoom-in") view.zoom = Math.min(3, priorZoom + .5);
     if (action === "zoom-out") view.zoom = Math.max(1, priorZoom - .5);
@@ -594,14 +600,18 @@ function adjustView(action, dx = 0, dy = 0) {
       view.x += dx;
       view.y -= dy;
     } else if (action === "drag") {
-      view.yaw -= dx * 2.4;
-      view.pitch = clamp(view.pitch + dy * 1.4, -.22, .90);
+      // On touch, a quarter of the canvas width turns the model 90 degrees.
+      // Give the more limited vertical tilt a gentler response.
+      view.yaw -= dx * (touch ? Math.PI : 2.4);
+      view.pitch = clamp(view.pitch + dy * (touch ? 1 : 1.4), -.22, .90);
     }
     const limit = view.zoom - 1;
     view.x = clamp(view.x, -limit, limit);
     view.y = clamp(view.y, -limit, limit);
   }
-  updateControls();
+  // The WebGL view moves on the next animation frame. Only the still image
+  // needs a DOM transform during a drag.
+  if (action !== "drag" || staticView) updateControls();
   if (action !== "drag") {
     const degrees = (Math.round(view.yaw * 180 / Math.PI) % 360 + 360) % 360;
     angleStatus.textContent = Math.round(view.zoom * 100) + "% · " + degrees + "°";
@@ -609,7 +619,47 @@ function adjustView(action, dx = 0, dy = 0) {
   invalidate();
 }
 
+function bindModelDrag() {
+  function releaseDrag() {
+    const touch = drag?.touch;
+    drag = null;
+    if (touch) settleMovement();
+  }
+  shell.addEventListener("pointerdown", event => {
+    const touch = event.pointerType === "touch";
+    // Let the browser take over a two-finger pinch without moving the model.
+    if (touch && !event.isPrimary && drag?.touch) releaseDrag();
+    if (!event.isPrimary || event.button !== 0 || (!loaded && !staticView)) return;
+    if (staticView && view.zoom === 1) return;
+    drag = {
+      id: event.pointerId, touch, x: event.clientX, y: event.clientY,
+      width: shell.clientWidth, height: shell.clientHeight
+    };
+    // Touch already captures the original target. Transferring that capture
+    // to its parent can interrupt a Safari gesture.
+    if (!touch) shell.setPointerCapture(event.pointerId);
+  });
+  function endDrag(event) {
+    if (event.pointerId === drag?.id) releaseDrag();
+  }
+  shell.addEventListener("pointerup", endDrag);
+  shell.addEventListener("pointercancel", endDrag);
+  shell.addEventListener("lostpointercapture", endDrag);
+  window.addEventListener("blur", releaseDrag);
+  shell.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = (event.clientX - drag.x) / drag.width;
+    const dy = (event.clientY - drag.y) / drag.height;
+    if (!dx && !dy) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    previewMovement();
+    adjustView("drag", 2 * dx, 2 * dy, drag.touch);
+  });
+}
+
 function bindInspection() {
+  bindModelDrag();
   for (const button of toolBar.querySelectorAll("[data-action]")) {
     button.addEventListener("click", () => adjustView(button.dataset.action));
   }
@@ -618,22 +668,6 @@ function bindInspection() {
     centerView();
     updateControls();
     goToProgress((activeChapter + (showingInterior() ? .012 : .61)) / chapters.length);
-  });
-  let drag;
-  shell.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0 || (!loaded && !staticView)) return;
-    if (staticView && view.zoom === 1) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    shell.setPointerCapture(event.pointerId);
-  });
-  shell.addEventListener("lostpointercapture", () => { drag = null; });
-  shell.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
-    previewMovement();
-    adjustView("drag", 2 * (event.clientX - drag.x) / shell.clientWidth,
-      2 * (event.clientY - drag.y) / shell.clientHeight);
-    drag.x = event.clientX;
-    drag.y = event.clientY;
   });
   shell.addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;

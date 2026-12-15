@@ -50,7 +50,10 @@
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
   user-select: none; -webkit-user-select: none;
 }
-#product-canvas { touch-action: pan-y pinch-zoom; cursor: grab; }
+/* One finger turns the product. Keep native pinch zoom and let vertical
+   swipes drive the page when the visitor explicitly selects scroll mode. */
+#product-canvas { touch-action: pinch-zoom; -webkit-touch-callout: none; cursor: grab; }
+.scrolling .model-shell:not(.magnified) #product-canvas { touch-action: pan-y pinch-zoom; }
 #product-canvas:active { cursor: grabbing; }
 #product-canvas:focus-visible { outline-offset: -4px; outline-color: var(--cyan); }
 #model-poster { pointer-events: none; }
@@ -107,7 +110,6 @@
 #tool-dialog::backdrop { background: #020c18cf; }
 body:has(#tool-dialog[open]) { overflow: hidden; }
 #tool-dialog .model-shell { height: max(215px, 96dvh - 260px); }
-#tool-dialog #product-canvas { touch-action: pinch-zoom; }
 
 .scrolling .product-film { padding-block: 15px; }
 .scrolling .product-film-copy { max-height: calc(100svh - var(--nav-height) - 48px); overflow: auto; padding: 5px; }
@@ -180,5 +182,5 @@ body:has(#tool-dialog[open]) { overflow: hidden; }
   #tool-dialog .model-shell { height: 66dvh; }
 }
 .model-shell.is-static.magnified { touch-action: pinch-zoom; cursor: grab; }
-.model-shell.magnified #product-canvas { touch-action: pinch-zoom; cursor: move; }
+.model-shell.magnified #product-canvas { cursor: move; }
 #model-detail[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
