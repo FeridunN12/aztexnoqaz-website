@@ -1,22 +1,22 @@
 # AzTexnoQaz  ·  Industrial film
 
-[Website preview](https://feat-refinery-cinema.aztexnoqaz-website.pages.dev/?lang=en)  ·  [Watch the 42-second film](https://feat-refinery-cinema.aztexnoqaz-website.pages.dev/film/aztexnoqaz.mp4)  ·  [Before and after](REVIEW.md)  ·  [Product evidence](REFERENCES.md)  ·  [Music and usage](SOUND.md)  ·  [Art direction](DIRECTION.md)
+[Live website](https://aztexnogaz.com/?lang=en)  ·  [Watch the 42-second film](https://aztexnogaz.com/film/aztexnoqaz.mp4)  ·  [Production checks and captures](AUTOPLAY.md)  ·  [Product evidence](REFERENCES.md)  ·  [Music and usage](SOUND.md)  ·  [Art direction](DIRECTION.md)
 
-![Desktop with the ERG-H1 on the refinery slide](review/after-1440.jpg)
+![Live desktop background with the sound enabled](review/live-on-1440.jpg)
 
-From the first slide, press the left arrow once. Slide 03 keeps its original heading and quotation links. Pause the background with the round control. **Watch film** opens the scored edit with native playback controls. On phones the same action uses a small screen icon. Escape or the close button returns to the slide.
+The homepage opens on the film. It autoplays silently and the speaker button toggles the optional soundtrack. Use the original slider arrows to change slides. The standalone 42-second cut is available separately.
 
 | Use | File | Duration |
 |---|---|---|
 | Corporate presentations and exhibitions | [Full HD, 16∶9](../film/aztexnoqaz.mp4) | 42 s with original music |
 | Portrait social | [1080 × 1920, 9∶16](../social/vertical.mp4) | 42 s with original music |
 | Square social | [1080 × 1080, 1∶1](../social/square.mp4) | 42 s with original music |
-| Wide homepage | [AV1](../film/dusk-wide.webm) · [MP4](../film/dusk-wide.mp4) · [Still](../film/dusk-wide.webp) | 22.5 s silent |
-| Compact homepage | [AV1](../film/dusk-compact.webm) · [MP4](../film/dusk-compact.mp4) · [Still](../film/dusk-compact.webp) | 22.5 s silent |
+| Wide homepage | [AV1](../film/dusk-wide.webm) · [MP4](../film/dusk-wide.mp4) · [Still](../film/dusk-wide.webp) | 22.5 s, optional sound |
+| Compact homepage | [AV1](../film/dusk-compact.webm) · [MP4](../film/dusk-compact.mp4) · [Still](../film/dusk-compact.webp) | 22.5 s, optional sound |
 
-This is the studio archive on `studio/refinery-production`. The website change is on [feat/refinery-cinema](https://github.com/FeridunN12/aztexnoqaz-website/tree/feat/refinery-cinema) in the same repository. Only the website branch is intended for integration. It contains the web players, seven media files, language updates, version references and tests. The social exports, production source and review captures stay here.
+[Pull request #3](https://github.com/FeridunN12/aztexnoqaz-website/pull/3) was merged and deployed. The current website code is on [main](https://github.com/FeridunN12/aztexnoqaz-website/tree/main). This separate studio branch keeps the original review build for comparison, the renderer and both social versions. The [first review](REVIEW.md) and its browser scripts document the earlier slide-three interface. See [the production update](AUTOPLAY.md) for the final behavior.
 
-**Before commercial publication** review the [six equipment entries and rights boundaries](REFERENCES.md). Five exterior studies were constructed from drawings and photographs. The BROEN geometry comes from the existing CAD-derived gallery asset. The EGV 1032 and the specific Ballomax finish and service require supplier confirmation. The plant is fictional. The hosted development preview uses fallback product data because its API returned errors during testing. The production branch remains unchanged.
+**Product review** · Five exterior studies were constructed from drawings and photographs. BROEN geometry comes from the existing CAD-derived gallery asset. The EGV 1032 and the specific Ballomax finish and service require supplier confirmation. The plant is fictional. See the [product register and rights boundaries](REFERENCES.md).
 
 ## Rebuilding the project
 
@@ -35,6 +35,7 @@ python3 markings.py
 python3 opening.py
 python3 cameras.py render union reg socket meter plumkey mac ek egv ball flange group
 sh sound.sh
+python3 hero_sound.py
 python3 edit.py poster hero full
 python3 social.py square vertical
 ```
