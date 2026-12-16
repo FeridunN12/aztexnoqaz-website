@@ -1,0 +1,8 @@
+__pycache__/
+.ruff_cache/
+*.so
+*.rgb
+*.bin
+*.wav
+rushes/
+qa/
