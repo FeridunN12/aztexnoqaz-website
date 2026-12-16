@@ -1778,41 +1778,55 @@ function initializeNavigation() {
   updateLocation();
 }
 
-// The refinery is the only moving slide. Leave both video sources unset until needed.
-function initializeRefineryFilm(hero) {
+// The two background encodes have no audio track. Request the matching score
+// only after a visitor turns on sound, and follow the video clock on resume.
+function initializeRefineryFilm(hero, compact) {
   const poster = hero.querySelector(".film-poster");
   const loop = hero.querySelector("#refinery-loop");
-  const actions = hero.querySelector(".film-actions");
-  const motion = actions.querySelector("#motion-toggle");
-  const watch = actions.querySelector("#watch-film");
-  const dialog = document.querySelector("#brand-film");
-  const film = dialog.querySelector("video");
-  const error = dialog.querySelector(".film-error");
-  const compact = matchMedia("(max-width: 700px)");
+  const score = hero.querySelector("#refinery-score");
+  const toggle = hero.querySelector("#sound-toggle");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
   const preferStill = () => reduced.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType);
   const preferredFormat = loop.canPlayType('video/webm; codecs="av01.0.08M.08"') ? "webm" : "mp4";
-  if (!dialog.showModal) watch.hidden = true;
   let format = preferredFormat;
-  let visible = false;
-  let paused = false;
-  let manualPlay = false;
+  let visible = !("IntersectionObserver" in window);
   let failed = false;
 
-  function labelMotion() {
-    const playing = !paused && (manualPlay || !preferStill());
-    const label = t(playing ? "Pause background video" : "Play background video");
-    motion.dataset.playing = String(playing);
-    motion.setAttribute("aria-label", label);
-    motion.title = label;
+  function labelSound() {
+    const label = t(score.muted ? "Unmute film" : "Mute film");
+    toggle.dataset.muted = String(score.muted);
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+  }
+
+  function alignScore() {
+    if (!score.muted && score.readyState >= 1 && Math.abs(score.currentTime - loop.currentTime) > .2) {
+      score.currentTime = loop.currentTime;
+    }
+  }
+
+  function syncSound() {
+    if (score.muted || loop.paused || loop.readyState < 3 || poster.hidden || !visible || document.hidden) {
+      score.pause();
+      return;
+    }
+    alignScore();
+    if (score.paused) {
+      score.play().catch(reason => {
+        if (reason.name === "AbortError") return;
+        score.muted = true;
+        labelSound();
+      });
+    }
   }
 
   function sync() {
-    actions.hidden = poster.hidden;
-    labelMotion();
-    if (poster.hidden || !visible || document.hidden || dialog.open || paused || failed ||
-        (preferStill() && !manualPlay)) {
+    const active = !poster.hidden && visible && !document.hidden && !preferStill() && !failed;
+    loop.autoplay = active;
+    toggle.hidden = !active || !loop.classList.contains("ready") || !!score.error;
+    if (!active) {
+      score.pause();
       loop.pause();
       return;
     }
@@ -1822,122 +1836,106 @@ function initializeRefineryFilm(hero) {
     }
     if (loop.paused) {
       loop.play().catch(reason => {
-        // Changing slides or sources interrupts pending play promises.
         if (reason.name === "AbortError" || loop.error || !loop.paused) return;
-        paused = true;
-        labelMotion();
+        // A browser may prohibit even muted playback. Keep the matching still.
+        toggle.hidden = true;
+        loop.classList.remove("ready");
+        score.pause();
       });
     }
   }
 
-  function updatePoster() {
-    if (!poster.hidden) {
-      const url = compact.matches ? poster.dataset.compact : poster.dataset.photo;
-      if (poster.getAttribute("src") !== url) poster.src = url;
-    }
-    sync();
-  }
-
-  function resetLoop() {
+  function reset() {
+    score.pause();
     loop.classList.remove("ready");
     loop.removeAttribute("src");
     loop.load();
     format = preferredFormat;
-    motion.hidden = failed = false;
-    updatePoster();
+    failed = false;
+    sync();
   }
 
-  loop.addEventListener("playing", () => loop.classList.add("ready"));
+  score.muted = true;
+  labelSound();
+  toggle.addEventListener("click", () => {
+    if (!score.hasAttribute("src")) score.src = score.dataset.src;
+    score.muted = !score.muted;
+    labelSound();
+    syncSound();
+  });
+  score.addEventListener("loadedmetadata", alignScore);
+  score.addEventListener("error", () => { toggle.hidden = true; });
+  loop.addEventListener("playing", () => {
+    loop.classList.add("ready");
+    toggle.hidden = poster.hidden || !!score.error;
+    syncSound();
+  });
+  loop.addEventListener("waiting", () => score.pause());
+  loop.addEventListener("pause", () => score.pause());
+  loop.addEventListener("timeupdate", alignScore);
   loop.addEventListener("error", () => {
     if (!loop.error) return;
+    score.pause();
     loop.classList.remove("ready");
     if (format === "webm") {
       format = "mp4";
       loop.removeAttribute("src");
-      sync();
     } else {
-      motion.hidden = failed = true;
+      failed = true;
     }
-  });
-  motion.addEventListener("click", () => {
-    paused = motion.dataset.playing === "true";
-    manualPlay = !paused;
     sync();
   });
 
-  watch.addEventListener("click", () => {
-    dialog.showModal();
-    document.body.classList.add("modal-open");
-    sync();
-    error.hidden = true;
-    film.poster = poster.src;
-    film.src = "film/aztexnoqaz.mp4";
-    film.play().catch(() => { /* Keep native controls available if playback requires another gesture. */ });
-  });
-  film.addEventListener("error", () => { error.hidden = false; });
-  dialog.addEventListener("close", () => {
-    film.pause();
-    film.removeAttribute("src");
-    film.load();
-    if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open");
-    sync();
-  });
-  dialog.addEventListener("click", event => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-  });
-
+  window.addEventListener("aztexnogaz:languagechange", labelSound);
+  document.addEventListener("visibilitychange", sync);
   let still = preferStill();
-  const respectPreference = () => {
+  function respectPreference() {
     if (still === preferStill()) return;
     still = preferStill();
-    manualPlay = false;
-    if (preferStill()) resetLoop();
-    else sync();
-  };
-  function observeQuery(query, handler) {
-    if (query.addEventListener) query.addEventListener("change", handler);
-    else query.addListener(handler);
+    reset();
   }
-  observeQuery(reduced, respectPreference);
+  if (reduced.addEventListener) reduced.addEventListener("change", respectPreference);
+  else reduced.addListener(respectPreference);
   connection?.addEventListener?.("change", respectPreference);
-  observeQuery(compact, resetLoop);
-  window.addEventListener("aztexnogaz:languagechange", labelMotion);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) film.pause();
-    sync();
-  });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
     }).observe(hero);
-  } else {
-    visible = true;
-    paused = true;
   }
-  return updatePoster;
+  sync();
+  return { sync, reset };
 }
 
 function initializeHighlights() {
   const hero = document.querySelector(".hero");
   const slides = [...hero.querySelectorAll(".hero-slide")];
   const photos = [...hero.querySelectorAll(".hero-photo")];
-  const syncFilm = initializeRefineryFilm(hero);
+  const compact = matchMedia("(max-width: 700px)");
+  const film = initializeRefineryFilm(hero, compact);
+
+  function loadPhoto(photo) {
+    if (!photo.dataset.photo) return;
+    const url = compact.matches && photo.dataset.compact || photo.dataset.photo;
+    if (photo.getAttribute("src") !== url) photo.src = url;
+  }
+  function resizeHero() {
+    loadPhoto(photos[Number(hero.dataset.slide)]);
+    film.reset();
+  }
+  if (compact.addEventListener) compact.addEventListener("change", resizeHero);
+  else compact.addListener(resizeHero);
+
   function changeSlide(step) {
     const index = (Number(hero.dataset.slide) + step + slides.length) % slides.length;
     hero.dataset.slide = index;
     hero.querySelector(".slide-count span").textContent = String(index + 1).padStart(2, "0");
-    if (!photos[index].hasAttribute("src") && !photos[index].dataset.compact) {
-      photos[index].src = photos[index].dataset.photo;
-    }
+    loadPhoto(photos[index]);
     slides.forEach((slide, i) => {
       slide.toggleAttribute("inert", i !== index);
       photos[i].hidden = i !== index;
     });
-    syncFilm();
+    film.sync();
   }
   hero.querySelectorAll("[data-step]").forEach(button => {
     button.addEventListener("click", () => changeSlide(Number(button.dataset.step)));

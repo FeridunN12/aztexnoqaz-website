@@ -284,22 +284,26 @@ test("catalogue image variants exist for the seed and leave uploaded photo URLs 
   assert.equal(imageFor(upload, true), upload);
 });
 
-test("the refinery has one silent inline loop and a separate on-demand film", async () => {
+test("the refinery opens automatically with only an opt-in soundtrack control", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf("</section>", html.indexOf('<section class="hero"')));
+  const start = html.indexOf('<section class="hero"');
+  const hero = html.slice(start, html.indexOf("</section>", start));
   assert.equal((hero.match(/class="hero-slide"/g) || []).length, 3);
   assert.equal((hero.match(/<video\b/g) || []).length, 1);
-  assert.match(hero, /class="hero-photo film-poster"[^>]+dusk-wide\.webp[^>]+dusk-compact\.webp/);
+  assert.match(hero, /data-slide="0"/);
+  assert.match(hero, /srcset="film\/dusk-compact\.webp"[^>]*>\s*<img class="hero-photo film-poster" src="film\/dusk-wide\.webp"/);
+  assert.match(hero, /<div class="hero-slide">\s*<p class="eyebrow">About AzTexnoQaz/);
   const loop = hero.match(/<video id="refinery-loop"[^>]*><\/video>/)?.[0] || "";
-  for (const attr of ["muted", "playsinline", "loop", 'preload="none"', 'aria-hidden="true"']) {
+  for (const attr of ["autoplay", "muted", "playsinline", "loop", 'preload="none"', 'aria-hidden="true"', 'tabindex="-1"', "disablepictureinpicture"]) {
     assert.ok(loop.includes(" " + attr), attr);
   }
-  assert.doesNotMatch(loop, /\ssrc=|autoplay/);
-  assert.match(hero, /id="motion-toggle"[^>]+aria-controls="refinery-loop"/);
-  assert.match(hero, /id="watch-film"[^>]+aria-controls="brand-film"/);
-  const film = html.match(/<dialog id="brand-film"[\s\S]*?<\/dialog>/)?.[0] || "";
-  assert.match(film, /<video controls playsinline preload="none"/);
-  assert.doesNotMatch(film, /\ssrc=|autoplay/);
+  assert.doesNotMatch(loop, /\ssrc=|\scontrols/);
+  assert.match(hero, /id="sound-toggle"[^>]+aria-controls="refinery-score"[^>]+data-muted="true"/);
+  assert.equal((hero.match(/<button\b/g) || []).length, 3);
+  assert.doesNotMatch(html, /id="(?:watch-film|motion-toggle|brand-film)"/);
+  const score = hero.match(/<audio id="refinery-score"[^>]*><\/audio>/)?.[0] || "";
+  assert.match(score, /data-src="film\/dusk-score\.m4a" loop preload="none"/);
+  assert.doesNotMatch(score, /\ssrc=|\scontrols|autoplay/);
 });
 
 test("refinery media stays within the page budgets and Pages file limit", async () => {
@@ -313,6 +317,7 @@ test("refinery media stays within the page budgets and Pages file limit", async 
       await checkFile(`dusk-${size}.${format}`, size === "wide" ? 5120 : 2560);
     }
   }
+  await checkFile("dusk-score.m4a", 480);
   await checkFile("aztexnoqaz.mp4", 25 * 1024);
 });
 
