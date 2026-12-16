@@ -1,6 +1,6 @@
 # AzTexnoQaz  ·  Industrial film
 
-[Live website](https://aztexnogaz.com/?lang=en)  ·  [Watch the 42-second film](https://aztexnogaz.com/film/aztexnoqaz.mp4)  ·  [Production checks and captures](AUTOPLAY.md)  ·  [Product evidence](REFERENCES.md)  ·  [Music and usage](SOUND.md)  ·  [Art direction](DIRECTION.md)
+[Live website](https://aztexnogaz.com/?lang=en)  ·  [Watch the 42-second film](https://aztexnogaz.com/film/aztexnoqaz.mp4)  ·  [Production checks and captures](AUTOPLAY.md)  ·  [Product evidence](REFERENCES.md)  ·  [3D gallery export](GALLERY.md)  ·  [Music and usage](SOUND.md)  ·  [Art direction](DIRECTION.md)
 
 ![Live desktop background with the sound enabled](review/live-on-1440.jpg)
 
