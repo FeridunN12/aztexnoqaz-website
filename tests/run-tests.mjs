@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import {
@@ -370,12 +371,16 @@ test("Our Tools pairs each film exterior with its own artwork, stills and option
       const study = await readGalleryModel(model.file + "-interior", model.key);
       assert.ok(study.nodes.some(node => node.name === movingParts[index]), model.title);
     }
-    assert.ok(html.includes('data-thumb="assets/3d/gallery/thumb-' + (index + 1) + '.webp'));
     const variants = ["chapter", "thumb"];
     if (model.mode !== "exterior") variants.push("interior");
     for (const variant of variants) {
       const path = `../assets/3d/gallery/${variant}-${index + 1}.webp`;
-      assert.equal(detectImageType(await readFile(new URL(path, import.meta.url))), "image/webp", path);
+      const bytes = await readFile(new URL(path, import.meta.url));
+      assert.equal(detectImageType(bytes), "image/webp", path);
+      if (variant === "thumb") {
+        const version = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+        assert.ok(html.includes(`data-thumb="${path.slice(3)}?v=${version}"`), path);
+      }
     }
   }
   const version = html.match(/hero-3d\.js\?v=([^"]+)/)[1];
