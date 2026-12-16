@@ -1778,6 +1778,31 @@ function initializeNavigation() {
   updateLocation();
 }
 
+// Phones use the video's own audio track. Keep unmuting and play() in
+// the same user gesture so WebKit can authorize inline media playback.
+function initializeMobileFilmSound(loop, toggle) {
+  function label() {
+    toggle.dataset.muted = String(loop.muted);
+    toggle.title = t(loop.muted ? "Unmute film" : "Mute film");
+    toggle.setAttribute("aria-label", toggle.title);
+  }
+
+  toggle.addEventListener("click", () => {
+    loop.muted = !loop.muted;
+    label();
+    if (loop.muted) return;
+    loop.play().catch(reason => {
+      if (reason.name === "AbortError" || !loop.paused) return;
+      loop.muted = true;
+      label();
+    });
+  });
+  loop.addEventListener("volumechange", label);
+  window.addEventListener("aztexnogaz:languagechange", label);
+  label();
+  return active => { toggle.hidden = !active; };
+}
+
 // Some hosts only serve whole media files. Decode the short score once on
 // unmute so it can start at any point in the silent video without range seeks.
 function initializeFilmSound(loop, toggle) {
@@ -1861,12 +1886,18 @@ function initializeFilmSound(loop, toggle) {
 function initializeRefineryFilm(hero, compact) {
   const poster = hero.querySelector(".film-poster");
   const loop = hero.querySelector("#refinery-loop");
-  const setSoundActive = initializeFilmSound(loop, hero.querySelector("#sound-toggle"));
+  const toggle = hero.querySelector("#sound-toggle");
+  // Select the audio path once. A phone can cross the width breakpoint on rotation.
+  const nativeSound = compact.matches || matchMedia("(pointer: coarse)").matches;
+  const setSoundActive = nativeSound
+    ? initializeMobileFilmSound(loop, toggle)
+    : initializeFilmSound(loop, toggle);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
   const preferStill = () => reduced.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType);
-  const preferredFormat = loop.canPlayType('video/webm; codecs="av01.0.08M.08"') ? "webm" : "mp4";
-  let format = preferredFormat;
+  const webm = loop.canPlayType('video/webm; codecs="av01.0.08M.08"');
+  const formats = nativeSound ? ["mp4", "webm"] : webm ? ["webm", "mp4"] : ["mp4"];
+  let formatIndex = 0;
   let visible = !("IntersectionObserver" in window);
   let failed = false;
 
@@ -1879,15 +1910,24 @@ function initializeRefineryFilm(hero, compact) {
       return;
     }
     if (!loop.hasAttribute("src")) {
-      loop.muted = true;
-      loop.src = `film/dusk-${compact.matches ? "compact" : "wide"}.${format}`;
+      const size = compact.matches ? "compact" : "wide";
+      const track = nativeSound ? "-sound" : "";
+      loop.src = `film/dusk-${size}${track}.${formats[formatIndex]}`;
     }
     if (loop.paused) {
       loop.play().catch(reason => {
         if (reason.name === "AbortError" || loop.error || !loop.paused) return;
-        // A browser may prohibit even muted playback. Keep the matching still.
-        setSoundActive(false);
+        if (!loop.autoplay) return;
+        // A return from another slide or tab may require muted autoplay again.
+        if (nativeSound && !loop.muted) {
+          loop.muted = true;
+          sync();
+          return;
+        }
+        // Low Power Mode can block muted autoplay. Allow the same speaker
+        // button to start playback with a direct gesture over the poster.
         loop.classList.remove("ready");
+        setSoundActive(nativeSound && reason.name === "NotAllowedError");
       });
     }
   }
@@ -1897,7 +1937,7 @@ function initializeRefineryFilm(hero, compact) {
     loop.classList.remove("ready");
     loop.removeAttribute("src");
     loop.load();
-    format = preferredFormat;
+    formatIndex = 0;
     failed = false;
     sync();
   }
@@ -1909,8 +1949,7 @@ function initializeRefineryFilm(hero, compact) {
   loop.addEventListener("error", () => {
     if (!loop.error) return;
     loop.classList.remove("ready");
-    if (format === "webm") {
-      format = "mp4";
+    if (++formatIndex < formats.length) {
       loop.removeAttribute("src");
     } else {
       failed = true;

@@ -305,6 +305,38 @@ test("the refinery opens automatically with only an opt-in soundtrack control", 
   assert.doesNotMatch(hero, /<audio\b/);
 });
 
+test("the phone speaker toggles the inline video directly during the tap", async () => {
+  const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
+  const sound = script.slice(script.indexOf("function initializeMobileFilmSound("),
+    script.indexOf("function initializeHighlights()"));
+  const toggle = Object.assign(new EventTarget(), {
+    dataset: {}, setAttribute(name, value) { this[name] = value; }
+  });
+  const calls = [];
+  const video = Object.assign(new EventTarget(), {
+    muted: true, paused: true, classList: { contains: () => true, add() {}, remove() {} },
+    canPlayType: () => "probably", hasAttribute(name) { return Boolean(this[name]); },
+    play() { calls.push(this.muted); this.paused = false; return Promise.resolve(); }
+  });
+  const hero = { querySelector: selector => ({
+    ".film-poster": { hidden: false }, "#refinery-loop": video, "#sound-toggle": toggle
+  })[selector] };
+  runInNewContext(sound + "initializeRefineryFilm(hero, { matches: true });", {
+    hero, document: new EventTarget(), window: new EventTarget(), navigator: {},
+    matchMedia: () => new EventTarget(), t: key => key
+  });
+  assert.equal(video.src, "film/dusk-compact-sound.mp4");
+  assert.deepEqual(calls, [true]);
+  assert.equal(toggle.hidden, false);
+  toggle.dispatchEvent(new Event("click"));
+  assert.deepEqual(calls, [true, false]);
+  assert.equal(toggle["aria-label"], "Mute film");
+  toggle.dispatchEvent(new Event("click"));
+  assert.ok(video.muted && !video.paused);
+  assert.equal(toggle["aria-label"], "Unmute film");
+  assert.equal(calls.length, 2);
+});
+
 test("refinery media stays within the page budgets and Pages file limit", async () => {
   async function checkFile(name, maxKiB) {
     const file = await stat(new URL("../film/" + name, import.meta.url));
@@ -313,7 +345,13 @@ test("refinery media stays within the page budgets and Pages file limit", async 
   for (const size of ["wide", "compact"]) {
     await checkFile(`dusk-${size}.webp`, size === "wide" ? 180 : 85);
     for (const format of ["mp4", "webm"]) {
-      await checkFile(`dusk-${size}.${format}`, size === "wide" ? 5120 : 2560);
+      const budget = size === "wide" ? 5120 : 2560;
+      await checkFile(`dusk-${size}.${format}`, budget);
+      const phone = `dusk-${size}-sound.${format}`;
+      await checkFile(phone, budget);
+      const bytes = await readFile(new URL("../film/" + phone, import.meta.url));
+      const audioMarkers = format === "mp4" ? ["soun", "mp4a"] : ["A_OPUS", "OpusHead"];
+      for (const tag of audioMarkers) assert.ok(bytes.includes(tag), phone + " missing " + tag);
     }
   }
   await checkFile("dusk-score.m4a", 480);
