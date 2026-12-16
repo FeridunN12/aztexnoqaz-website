@@ -79,6 +79,8 @@ The current stills and thumbnails live beside the new GLBs in
 `assets/3d/gallery/`. Keep the older URLs available to visitors with open tabs.
 When changing the models or lighting, refresh `chapter-*.webp` and
 `thumb-*.webp` from the transparent canvas at progress `index / 6` (zero-based).
+Use the first twelve hex digits of each thumbnail's SHA-256 digest as its
+`data-thumb` query version in `index.html`. The test suite checks the URLs.
 Render `interior-*.webp` at `(index + 0.61) / 6` for the first three products
 only. Use `?frame=0` to load the gallery directly. The public source notes in
 `3d-evidence-ledger.md` distinguish the conceptual interiors, exterior studies
