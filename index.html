@@ -35,15 +35,15 @@
     <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="icon" href="assets/industry/flame.webp" />
-    <link rel="stylesheet" href="styles.css?v=20261215-touch" />
-    <link rel="stylesheet" href="hero-3d.css?v=20261215-touch" />
+    <link rel="stylesheet" href="styles.css?v=20261216-cinema" />
+    <link rel="stylesheet" href="hero-3d.css?v=20261216-cinema" />
     <script type="importmap">
       {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
     </script>
-    <script defer src="vendor/lucide/icons.js?v=20261215-touch"></script>
-    <script defer src="i18n.js?v=20261215-touch"></script>
-    <script defer src="script.js?v=20261215-touch"></script>
-    <script type="module" src="hero-3d.js?v=20261215-touch"></script>
+    <script defer src="vendor/lucide/icons.js?v=20261216-cinema"></script>
+    <script defer src="i18n.js?v=20261216-cinema"></script>
+    <script defer src="script.js?v=20261216-cinema"></script>
+    <script type="module" src="hero-3d.js?v=20261216-cinema"></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#products">Skip to products</a>
@@ -150,7 +150,8 @@
           <img class="hero-photo" src="assets/industry/regulation.webp" fetchpriority="high" alt="" />
         </picture>
         <img class="hero-photo" data-photo="assets/industry/technical.webp" alt="" hidden />
-        <img class="hero-photo" data-photo="assets/3d/refinery-dusk-v1.webp" alt="" hidden />
+        <img class="hero-photo film-poster" data-photo="film/dusk-wide.webp" data-compact="film/dusk-compact.webp" alt="" hidden />
+        <video id="refinery-loop" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
         <div class="section-inner">
           <div class="hero-slides" aria-live="polite" aria-atomic="true">
             <div class="hero-slide">
@@ -188,6 +189,21 @@
             <button type="button" data-step="-1" aria-label="Previous slide"><i data-lucide="arrow-left"></i></button>
             <button type="button" data-step="1" aria-label="Next slide"><i data-lucide="arrow-right"></i></button>
             <div class="slide-count" aria-hidden="true"><span>01</span><div></div>03</div>
+            <div class="film-actions" hidden>
+              <button id="motion-toggle" type="button" aria-controls="refinery-loop">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+                  <path class="play-icon" d="M6 4v16l14-8z" />
+                </svg>
+              </button>
+              <button id="watch-film" type="button" aria-haspopup="dialog" aria-controls="brand-film" aria-label="Watch film with sound" title="Watch film with sound">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="5" width="20" height="14" rx="3" />
+                  <path d="M10 9v6l5-3z" fill="currentColor" />
+                </svg>
+                <span>Watch film</span><time datetime="PT42S">0:42</time>
+              </button>
+            </div>
             <a class="showcase-link" href="#scroll-sequence"><i data-lucide="box"></i>Our Tools<i data-lucide="arrow-down-right"></i></a>
           </div>
         </div>
@@ -819,6 +835,21 @@
         </div>
       </div>
     </footer>
+
+    <dialog id="brand-film" aria-labelledby="brand-film-heading">
+      <div class="film-heading">
+        <h2 id="brand-film-heading">AzTexnoQaz product showcase</h2>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" autofocus><i data-lucide="x"></i></button>
+        </form>
+      </div>
+      <video controls playsinline preload="none" aria-labelledby="brand-film-heading" aria-describedby="film-summary" disablepictureinpicture></video>
+      <p class="film-error" role="status" hidden>The film could not be played.</p>
+      <details>
+        <summary>Film description</summary>
+        <p id="film-summary">An illustrative plant at dusk opens the film. Close-ups show the ESKA ERG-H1 regulator, NATEK AG4TC meter, PLUM MacBAT 5 and Elster EK280 volume correctors, ESKA EGV valve and BROEN Ballomax DN65. Three instruments share the final shot before the AzTexnoQaz logo appears. Instrumental music and soft metallic sounds accompany the film. There is no speech.</p>
+      </details>
+    </dialog>
 
     <dialog class="product-modal" id="product-modal" aria-labelledby="modal-title">
       <button class="modal-close" type="button" aria-label="Close product details">

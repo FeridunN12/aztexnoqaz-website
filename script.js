@@ -1778,19 +1778,166 @@ function initializeNavigation() {
   updateLocation();
 }
 
+// The refinery is the only moving slide. Leave both video sources unset until needed.
+function initializeRefineryFilm(hero) {
+  const poster = hero.querySelector(".film-poster");
+  const loop = hero.querySelector("#refinery-loop");
+  const actions = hero.querySelector(".film-actions");
+  const motion = actions.querySelector("#motion-toggle");
+  const watch = actions.querySelector("#watch-film");
+  const dialog = document.querySelector("#brand-film");
+  const film = dialog.querySelector("video");
+  const error = dialog.querySelector(".film-error");
+  const compact = matchMedia("(max-width: 700px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = navigator.connection;
+  const preferStill = () => reduced.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType);
+  const preferredFormat = loop.canPlayType('video/webm; codecs="av01.0.08M.08"') ? "webm" : "mp4";
+  if (!dialog.showModal) watch.hidden = true;
+  let format = preferredFormat;
+  let visible = false;
+  let paused = false;
+  let manualPlay = false;
+  let failed = false;
+
+  function labelMotion() {
+    const playing = !paused && (manualPlay || !preferStill());
+    const label = t(playing ? "Pause background video" : "Play background video");
+    motion.dataset.playing = String(playing);
+    motion.setAttribute("aria-label", label);
+    motion.title = label;
+  }
+
+  function sync() {
+    actions.hidden = poster.hidden;
+    labelMotion();
+    if (poster.hidden || !visible || document.hidden || dialog.open || paused || failed ||
+        (preferStill() && !manualPlay)) {
+      loop.pause();
+      return;
+    }
+    if (!loop.hasAttribute("src")) {
+      loop.muted = true;
+      loop.src = `film/dusk-${compact.matches ? "compact" : "wide"}.${format}`;
+    }
+    if (loop.paused) {
+      loop.play().catch(reason => {
+        // Changing slides or sources interrupts pending play promises.
+        if (reason.name === "AbortError" || loop.error || !loop.paused) return;
+        paused = true;
+        labelMotion();
+      });
+    }
+  }
+
+  function updatePoster() {
+    if (!poster.hidden) {
+      const url = compact.matches ? poster.dataset.compact : poster.dataset.photo;
+      if (poster.getAttribute("src") !== url) poster.src = url;
+    }
+    sync();
+  }
+
+  function resetLoop() {
+    loop.classList.remove("ready");
+    loop.removeAttribute("src");
+    loop.load();
+    format = preferredFormat;
+    motion.hidden = failed = false;
+    updatePoster();
+  }
+
+  loop.addEventListener("playing", () => loop.classList.add("ready"));
+  loop.addEventListener("error", () => {
+    if (!loop.error) return;
+    loop.classList.remove("ready");
+    if (format === "webm") {
+      format = "mp4";
+      loop.removeAttribute("src");
+      sync();
+    } else {
+      motion.hidden = failed = true;
+    }
+  });
+  motion.addEventListener("click", () => {
+    paused = motion.dataset.playing === "true";
+    manualPlay = !paused;
+    sync();
+  });
+
+  watch.addEventListener("click", () => {
+    dialog.showModal();
+    document.body.classList.add("modal-open");
+    sync();
+    error.hidden = true;
+    film.poster = poster.src;
+    film.src = "film/aztexnoqaz.mp4";
+    film.play().catch(() => { /* Keep native controls available if playback requires another gesture. */ });
+  });
+  film.addEventListener("error", () => { error.hidden = false; });
+  dialog.addEventListener("close", () => {
+    film.pause();
+    film.removeAttribute("src");
+    film.load();
+    if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open");
+    sync();
+  });
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+
+  let still = preferStill();
+  const respectPreference = () => {
+    if (still === preferStill()) return;
+    still = preferStill();
+    manualPlay = false;
+    if (preferStill()) resetLoop();
+    else sync();
+  };
+  function observeQuery(query, handler) {
+    if (query.addEventListener) query.addEventListener("change", handler);
+    else query.addListener(handler);
+  }
+  observeQuery(reduced, respectPreference);
+  connection?.addEventListener?.("change", respectPreference);
+  observeQuery(compact, resetLoop);
+  window.addEventListener("aztexnogaz:languagechange", labelMotion);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) film.pause();
+    sync();
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(hero);
+  } else {
+    visible = true;
+    paused = true;
+  }
+  return updatePoster;
+}
+
 function initializeHighlights() {
   const hero = document.querySelector(".hero");
   const slides = [...hero.querySelectorAll(".hero-slide")];
   const photos = [...hero.querySelectorAll(".hero-photo")];
+  const syncFilm = initializeRefineryFilm(hero);
   function changeSlide(step) {
     const index = (Number(hero.dataset.slide) + step + slides.length) % slides.length;
     hero.dataset.slide = index;
     hero.querySelector(".slide-count span").textContent = String(index + 1).padStart(2, "0");
-    if (!photos[index].hasAttribute("src")) photos[index].src = photos[index].dataset.photo;
+    if (!photos[index].hasAttribute("src") && !photos[index].dataset.compact) {
+      photos[index].src = photos[index].dataset.photo;
+    }
     slides.forEach((slide, i) => {
       slide.toggleAttribute("inert", i !== index);
       photos[i].hidden = i !== index;
     });
+    syncFilm();
   }
   hero.querySelectorAll("[data-step]").forEach(button => {
     button.addEventListener("click", () => changeSlide(Number(button.dataset.step)));
