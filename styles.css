@@ -1656,6 +1656,7 @@ a.brand-logo:hover { box-shadow: inset 0 -3px var(--blue); }
               linear-gradient(0deg,#021124ca,transparent 25%);
 }
 .film-actions { display: flex; align-items: center; gap: 10px; margin-left: 12px; }
+.hero[data-slide="2"] .hero-controls button { flex-shrink: 0; }
 .film-actions svg { width: 20px; height: 20px; }
 #motion-toggle[data-playing="true"] .play-icon,
 #motion-toggle[data-playing="false"] .pause-icon { display: none; }
@@ -1667,7 +1668,7 @@ a.brand-logo:hover { box-shadow: inset 0 -3px var(--blue); }
 .hero-controls #watch-film:hover { background: white; }
 #watch-film:hover time { color: var(--ink); }
 #brand-film { width: min(1120px,94vw,140dvh); padding: 0; border: 0; border-radius: 8px; background: #061b34; color: white; }
-#brand-film::backdrop { background: #020c19df; backdrop-filter: blur(5px); }
+#brand-film::backdrop { background: #020c19f0; }
 #brand-film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #031329; }
 .film-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 20px; }
 .film-heading h2 { font-size: clamp(16px,2vw,20px); letter-spacing: -.02em; }
@@ -1680,7 +1681,6 @@ a.brand-logo:hover { box-shadow: inset 0 -3px var(--blue); }
     height: min(100%, 50vw); top: 50%; transform: translateY(-50%);
     mask-image: linear-gradient(transparent, black 12%, black 87%, transparent);
   }
-  .hero[data-slide="2"] .hero-actions { max-width: 56%; }
   .hero[data-slide="2"] .hero-actions .secondary-button { background: #051d37b8; }
 }
 @media (min-width: 1650px) {
