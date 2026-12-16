@@ -28,6 +28,15 @@
 /styles.css
   Cache-Control: no-cache, must-revalidate
 
+/hero-3d.js
+  Cache-Control: no-cache, must-revalidate
+
+/product-studio.js
+  Cache-Control: no-cache, must-revalidate
+
+/gallery/product-studio.js
+  Cache-Control: no-cache, must-revalidate
+
 /admin.js
   Cache-Control: no-cache, must-revalidate
 

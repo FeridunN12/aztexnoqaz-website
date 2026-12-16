@@ -437,7 +437,7 @@ async function boot() {
     const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
       import("three"),
       import("three/addons/loaders/GLTFLoader.js"),
-      import("./product-studio.js?v=20261216-viewer1")
+      import("./gallery/product-studio.js?v=20261216-viewer2")
     ]);
     THREE = library;
     scene = new THREE.Scene();
@@ -499,7 +499,7 @@ function setStillAccessibility(still) {
 
 function showStill() {
   const variant = showingInterior() ? "interior" : "chapter";
-  const src = "assets/3d/" + variant + "-" + (activeChapter + 1) + ".webp?v=film1";
+  const src = "assets/3d/gallery/" + variant + "-" + (activeChapter + 1) + ".webp?v=film1";
   if (poster.getAttribute("src") !== src) poster.src = src;
   delete stage.dataset.model;
   poster.hidden = false;
