@@ -31,6 +31,8 @@
     "Drag to move": ["Sürüşdürmək üçün dartın", "Drag to move", "Taşımak için sürükleyin", "Потяните для перемещения", "გადაათრიეთ გადასაადგილებლად"],
     "Close": ["Bağla", "Close", "Kapat", "Закрыть", "დახურვა"],
     "3D showcase": ["3D təqdimat", "3D showcase", "3D sunum", "3D-обзор", "3D დათვალიერება"],
+    "Unmute film": ["Filmin səsini aç", "Unmute film", "Filmin sesini aç", "Включить звук фильма", "ფილმის ხმის ჩართვა"],
+    "Mute film": ["Filmin səsini söndür", "Mute film", "Filmin sesini kapat", "Выключить звук фильма", "ფილმის ხმის გამორთვა"],
     "Previous slide": ["Əvvəlki slayd", "Previous slide", "Önceki slayt", "Предыдущий слайд", "წინა სლაიდი"],
     "Next slide": ["Növbəti slayd", "Next slide", "Sonraki slayt", "Следующий слайд", "შემდეგი სლაიდი"],
     "Clear filters": ["Filtrləri sıfırla", "Clear filters", "Filtreleri temizle", "Сбросить фильтры", "ფილტრების გასუფთავება"],

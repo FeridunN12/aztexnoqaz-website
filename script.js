@@ -1778,19 +1778,195 @@ function initializeNavigation() {
   updateLocation();
 }
 
+// Some hosts only serve whole media files. Decode the short score once on
+// unmute so it can start at any point in the silent video without range seeks.
+function initializeFilmSound(loop, toggle) {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let context, buffer, loading, source, startedAt;
+  let muted = true;
+  let unavailable = !AudioEngine;
+
+  function label() {
+    toggle.dataset.muted = String(muted);
+    toggle.title = t(muted ? "Unmute film" : "Mute film");
+    toggle.setAttribute("aria-label", toggle.title);
+  }
+
+  function stop() {
+    if (!source) return;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+
+  function sync() {
+    if (muted || !buffer || toggle.hidden || loop.paused || loop.seeking || loop.readyState < 3) {
+      stop();
+      return;
+    }
+    const duration = Math.min(buffer.duration, loop.duration);
+    const offset = loop.currentTime % duration;
+    if (source) {
+      const elapsed = (context.currentTime - startedAt) % duration;
+      const drift = Math.abs(offset - elapsed);
+      if (Math.min(drift, duration - drift) < .25) return;
+      stop();
+    }
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopEnd = duration;
+    source.connect(context.destination);
+    startedAt = context.currentTime - offset;
+    source.start(0, offset);
+  }
+
+  async function loadScore() {
+    const response = await fetch(toggle.dataset.score);
+    if (!response.ok) throw new Error("Score unavailable");
+    return context.decodeAudioData(await response.arrayBuffer());
+  }
+
+  toggle.addEventListener("click", async () => {
+    muted = !muted;
+    label();
+    if (muted) {
+      stop();
+      return;
+    }
+    try {
+      context ??= new AudioEngine();
+      await context.resume();
+      loading ??= loadScore();
+      buffer = await loading;
+      sync();
+    } catch {
+      stop();
+      unavailable = true;
+      toggle.hidden = true;
+    }
+  });
+  label();
+  window.addEventListener("aztexnogaz:languagechange", label);
+  loop.addEventListener("waiting", stop);
+  loop.addEventListener("pause", stop);
+  loop.addEventListener("timeupdate", sync);
+  loop.addEventListener("seeked", sync);
+  return function setActive(active) {
+    toggle.hidden = !active || unavailable;
+    sync();
+  };
+}
+
+function initializeRefineryFilm(hero, compact) {
+  const poster = hero.querySelector(".film-poster");
+  const loop = hero.querySelector("#refinery-loop");
+  const setSoundActive = initializeFilmSound(loop, hero.querySelector("#sound-toggle"));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = navigator.connection;
+  const preferStill = () => reduced.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType);
+  const preferredFormat = loop.canPlayType('video/webm; codecs="av01.0.08M.08"') ? "webm" : "mp4";
+  let format = preferredFormat;
+  let visible = !("IntersectionObserver" in window);
+  let failed = false;
+
+  function sync() {
+    const active = !poster.hidden && visible && !document.hidden && !preferStill() && !failed;
+    loop.autoplay = active;
+    setSoundActive(active && loop.classList.contains("ready"));
+    if (!active) {
+      loop.pause();
+      return;
+    }
+    if (!loop.hasAttribute("src")) {
+      loop.muted = true;
+      loop.src = `film/dusk-${compact.matches ? "compact" : "wide"}.${format}`;
+    }
+    if (loop.paused) {
+      loop.play().catch(reason => {
+        if (reason.name === "AbortError" || loop.error || !loop.paused) return;
+        // A browser may prohibit even muted playback. Keep the matching still.
+        setSoundActive(false);
+        loop.classList.remove("ready");
+      });
+    }
+  }
+
+  function reset() {
+    setSoundActive(false);
+    loop.classList.remove("ready");
+    loop.removeAttribute("src");
+    loop.load();
+    format = preferredFormat;
+    failed = false;
+    sync();
+  }
+
+  loop.addEventListener("playing", () => {
+    loop.classList.add("ready");
+    setSoundActive(loop.autoplay && !poster.hidden && !document.hidden);
+  });
+  loop.addEventListener("error", () => {
+    if (!loop.error) return;
+    loop.classList.remove("ready");
+    if (format === "webm") {
+      format = "mp4";
+      loop.removeAttribute("src");
+    } else {
+      failed = true;
+    }
+    sync();
+  });
+
+  document.addEventListener("visibilitychange", sync);
+  let still = preferStill();
+  function respectPreference() {
+    if (still === preferStill()) return;
+    still = preferStill();
+    reset();
+  }
+  if (reduced.addEventListener) reduced.addEventListener("change", respectPreference);
+  else reduced.addListener(respectPreference);
+  connection?.addEventListener?.("change", respectPreference);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(hero);
+  }
+  sync();
+  return { sync, reset };
+}
+
 function initializeHighlights() {
   const hero = document.querySelector(".hero");
   const slides = [...hero.querySelectorAll(".hero-slide")];
   const photos = [...hero.querySelectorAll(".hero-photo")];
+  const compact = matchMedia("(max-width: 700px)");
+  const film = initializeRefineryFilm(hero, compact);
+
+  function loadPhoto(photo) {
+    if (!photo.dataset.photo) return;
+    const url = compact.matches && photo.dataset.compact || photo.dataset.photo;
+    if (photo.getAttribute("src") !== url) photo.src = url;
+  }
+  function resizeHero() {
+    loadPhoto(photos[Number(hero.dataset.slide)]);
+    film.reset();
+  }
+  if (compact.addEventListener) compact.addEventListener("change", resizeHero);
+  else compact.addListener(resizeHero);
+
   function changeSlide(step) {
     const index = (Number(hero.dataset.slide) + step + slides.length) % slides.length;
     hero.dataset.slide = index;
     hero.querySelector(".slide-count span").textContent = String(index + 1).padStart(2, "0");
-    if (!photos[index].hasAttribute("src")) photos[index].src = photos[index].dataset.photo;
+    loadPhoto(photos[index]);
     slides.forEach((slide, i) => {
       slide.toggleAttribute("inert", i !== index);
       photos[i].hidden = i !== index;
     });
+    film.sync();
   }
   hero.querySelectorAll("[data-step]").forEach(button => {
     button.addEventListener("click", () => changeSlide(Number(button.dataset.step)));

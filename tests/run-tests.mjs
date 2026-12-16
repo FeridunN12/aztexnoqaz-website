@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import {
   applyProductInventoryPermission,
@@ -282,6 +282,41 @@ test("catalogue image variants exist for the seed and leave uploaded photo URLs 
   const upload = "/media/test-file.jpg?v=123";
   assert.equal(imageFor(upload), upload);
   assert.equal(imageFor(upload, true), upload);
+});
+
+test("the refinery opens automatically with only an opt-in soundtrack control", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf('<section class="hero"');
+  const hero = html.slice(start, html.indexOf("</section>", start));
+  assert.equal((hero.match(/class="hero-slide"/g) || []).length, 3);
+  assert.equal((hero.match(/<video\b/g) || []).length, 1);
+  assert.match(hero, /data-slide="0"/);
+  assert.match(hero, /srcset="film\/dusk-compact\.webp"[^>]*>\s*<img class="hero-photo film-poster" src="film\/dusk-wide\.webp"/);
+  assert.match(hero, /<div class="hero-slide">\s*<p class="eyebrow">About AzTexnoQaz/);
+  const loop = hero.match(/<video id="refinery-loop"[^>]*><\/video>/)?.[0] || "";
+  for (const attr of ["autoplay", "muted", "playsinline", "loop", 'preload="none"', 'aria-hidden="true"', 'tabindex="-1"', "disablepictureinpicture"]) {
+    assert.ok(loop.includes(" " + attr), attr);
+  }
+  assert.doesNotMatch(loop, /\ssrc=|\scontrols/);
+  assert.match(hero, /id="sound-toggle"[^>]+aria-controls="refinery-loop" data-score="film\/dusk-score\.m4a" data-muted="true"/);
+  assert.equal((hero.match(/<button\b/g) || []).length, 3);
+  assert.doesNotMatch(html, /id="(?:watch-film|motion-toggle|brand-film)"/);
+  assert.doesNotMatch(hero, /<audio\b/);
+});
+
+test("refinery media stays within the page budgets and Pages file limit", async () => {
+  async function checkFile(name, maxKiB) {
+    const file = await stat(new URL("../film/" + name, import.meta.url));
+    assert.ok(file.isFile() && file.size > 0 && file.size < maxKiB * 1024, name);
+  }
+  for (const size of ["wide", "compact"]) {
+    await checkFile(`dusk-${size}.webp`, size === "wide" ? 180 : 85);
+    for (const format of ["mp4", "webm"]) {
+      await checkFile(`dusk-${size}.${format}`, size === "wide" ? 5120 : 2560);
+    }
+  }
+  await checkFile("dusk-score.m4a", 480);
+  await checkFile("aztexnoqaz.mp4", 25 * 1024);
 });
 
 test("Our Tools links all six chapters to the supplied GLB, thumbnails and accessible stills", async () => {
