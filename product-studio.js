@@ -122,7 +122,14 @@ function finishMaterial(name, texture) {
   const [color, metalness, roughness, relief, brush = 0] = finishes[name === "recessedCasting" ? "powder" : name];
   const material = new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
   material.name = name;
-  const glass = ["lens", "display", "liquidCrystal"].includes(name);
+  return surfaceDetail(material, texture, relief, brush);
+}
+
+// Retain the film's palette, metalness, roughness and printed textures.
+// A small object-space grain keeps the castings and fittings legible up close.
+function surfaceDetail(material, texture, relief, brush) {
+  const name = material.name;
+  const glass = ["lens", "display", "liquidCrystal", "lcd"].includes(name);
   material.onBeforeCompile = shader => {
     shader.uniforms.surfaceNoise = { value: texture };
     shader.uniforms.finish = { value: new THREE.Vector2(relief, brush) };
@@ -252,24 +259,6 @@ function printFascias(root, graphics) {
         arrow(ctx, arrows[Number(match[1])], false);
       });
     });
-  } else if (root.name === "ESKA_EGV1025_REFERENCE") {
-    print(root, .18, 1.478, .611, .33, .093, (_, text) => text("ESKA", 0, 52, 92, "#e5d3a6"));
-  } else if (root.name === "NATEK_AG4TC_CATALOG_REFERENCE") {
-    // The AG-family photograph shows five dark and three red counter wheels.
-    print(root, -.04, 1.20, .423, .765, .202, (ctx, text) => {
-      text("NATEK", 19, 20, 33, black);
-      text("m³", 461, 65, 28, black);
-      ctx.fillStyle = black;
-      ctx.fillRect(17, 40, 434, 53);
-      for (let i = 0; i < 8; i++) {
-        const gradient = ctx.createLinearGradient(0, 40, 0, 92);
-        gradient.addColorStop(0, "#0b1115");
-        gradient.addColorStop(.4, i < 5 ? "#3d4143" : "#b64636");
-        gradient.addColorStop(1, i < 5 ? "#141415" : "#551816");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(20 + i * 54, 42, 50, 48);
-      }
-    });
   }
 }
 
@@ -280,6 +269,19 @@ export function createStudio(renderer, scene) {
   const graphics = [];
   const compositor = createCompositor(renderer);
   return {
+    styleExterior(root) {
+      root.traverse(object => {
+        if (!object.isMesh) return;
+        const material = object.material;
+        if (material.name.startsWith("Plate_") && !material.map) throw new Error("Missing film artwork");
+        if (material.map) {
+          material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+          return;
+        }
+        const metal = material.metalness > .6;
+        surfaceDetail(material, texture, metal ? .038 : .025, metal ? .28 : 0);
+      });
+    },
     style(root) {
       root.traverse(object => {
         if (!object.isMesh) return;
