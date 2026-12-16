@@ -370,16 +370,19 @@ test("Our Tools pairs each film exterior with its own artwork, stills and option
       const study = await readGalleryModel(model.file + "-interior", model.key);
       assert.ok(study.nodes.some(node => node.name === movingParts[index]), model.title);
     }
-    assert.ok(html.includes('data-thumb="assets/3d/thumb-' + (index + 1) + '.webp'));
+    assert.ok(html.includes('data-thumb="assets/3d/gallery/thumb-' + (index + 1) + '.webp'));
     const variants = ["chapter", "thumb"];
     if (model.mode !== "exterior") variants.push("interior");
     for (const variant of variants) {
-      const path = `../assets/3d/${variant}-${index + 1}.webp`;
+      const path = `../assets/3d/gallery/${variant}-${index + 1}.webp`;
       assert.equal(detectImageType(await readFile(new URL(path, import.meta.url))), "image/webp", path);
     }
   }
   const version = html.match(/hero-3d\.js\?v=([^"]+)/)[1];
-  assert.ok(viewer.includes(`product-studio.js?v=${version}`));
+  assert.ok(viewer.includes(`gallery/product-studio.js?v=${version}`));
+  assert.ok(viewer.includes('"assets/3d/gallery/" + variant'));
+  const studio = await readFile(new URL("../gallery/product-studio.js", import.meta.url), "utf8");
+  assert.ok(studio.includes("styleExterior(root)"));
 });
 
 test("interior controls stay confined to the three documented conceptual studies", async () => {

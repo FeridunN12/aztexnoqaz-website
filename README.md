@@ -62,7 +62,7 @@ The Our Tools link opens Featured equipment. Its six independent exterior GLBs
 in `assets/3d/gallery/` use the film geometry, material palette and printed
 graphics. The three `-interior` files retain the conceptual assemblies and
 animation hooks from the original study. The combined source GLB is retained
-for reproducibility. The gallery loads Three.js and `product-studio.js` near
+for reproducibility. The gallery loads Three.js and `gallery/product-studio.js` near
 `#scroll-sequence`, then fetches each view on first use. A matching still
 covers loading and remains available if a particular request fails.
 See [the production export](https://github.com/FeridunN12/aztexnoqaz-website/blob/studio/refinery-production/production/GALLERY.md)
@@ -75,7 +75,9 @@ use + and - to zoom, then drag or use the arrows to pan. Home resets the view.
 Escape closes the enlarged view.
 
 Reduced motion, `?motion=static` and unavailable WebGL use matching stills.
-When changing the models or lighting, refresh `assets/3d/chapter-*.webp` and
+The current stills and thumbnails live beside the new GLBs in
+`assets/3d/gallery/`. Keep the older URLs available to visitors with open tabs.
+When changing the models or lighting, refresh `chapter-*.webp` and
 `thumb-*.webp` from the transparent canvas at progress `index / 6` (zero-based).
 Render `interior-*.webp` at `(index + 0.61) / 6` for the first three products
 only. Use `?frame=0` to load the gallery directly. The public source notes in
