@@ -1778,13 +1778,90 @@ function initializeNavigation() {
   updateLocation();
 }
 
-// The two background encodes have no audio track. Request the matching score
-// only after a visitor turns on sound, and follow the video clock on resume.
+// Some hosts only serve whole media files. Decode the short score once on
+// unmute so it can start at any point in the silent video without range seeks.
+function initializeFilmSound(loop, toggle) {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let context, buffer, loading, source, startedAt;
+  let muted = true;
+  let unavailable = !AudioEngine;
+
+  function label() {
+    toggle.dataset.muted = String(muted);
+    toggle.title = t(muted ? "Unmute film" : "Mute film");
+    toggle.setAttribute("aria-label", toggle.title);
+  }
+
+  function stop() {
+    if (!source) return;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+
+  function sync() {
+    if (muted || !buffer || toggle.hidden || loop.paused || loop.seeking || loop.readyState < 3) {
+      stop();
+      return;
+    }
+    const duration = Math.min(buffer.duration, loop.duration);
+    const offset = loop.currentTime % duration;
+    if (source) {
+      const elapsed = (context.currentTime - startedAt) % duration;
+      const drift = Math.abs(offset - elapsed);
+      if (Math.min(drift, duration - drift) < .25) return;
+      stop();
+    }
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopEnd = duration;
+    source.connect(context.destination);
+    startedAt = context.currentTime - offset;
+    source.start(0, offset);
+  }
+
+  async function loadScore() {
+    const response = await fetch(toggle.dataset.score);
+    if (!response.ok) throw new Error("Score unavailable");
+    return context.decodeAudioData(await response.arrayBuffer());
+  }
+
+  toggle.addEventListener("click", async () => {
+    muted = !muted;
+    label();
+    if (muted) {
+      stop();
+      return;
+    }
+    try {
+      context ??= new AudioEngine();
+      await context.resume();
+      loading ??= loadScore();
+      buffer = await loading;
+      sync();
+    } catch {
+      stop();
+      unavailable = true;
+      toggle.hidden = true;
+    }
+  });
+  label();
+  window.addEventListener("aztexnogaz:languagechange", label);
+  loop.addEventListener("waiting", stop);
+  loop.addEventListener("pause", stop);
+  loop.addEventListener("timeupdate", sync);
+  loop.addEventListener("seeked", sync);
+  return function setActive(active) {
+    toggle.hidden = !active || unavailable;
+    sync();
+  };
+}
+
 function initializeRefineryFilm(hero, compact) {
   const poster = hero.querySelector(".film-poster");
   const loop = hero.querySelector("#refinery-loop");
-  const score = hero.querySelector("#refinery-score");
-  const toggle = hero.querySelector("#sound-toggle");
+  const setSoundActive = initializeFilmSound(loop, hero.querySelector("#sound-toggle"));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
   const preferStill = () => reduced.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType);
@@ -1793,40 +1870,11 @@ function initializeRefineryFilm(hero, compact) {
   let visible = !("IntersectionObserver" in window);
   let failed = false;
 
-  function labelSound() {
-    const label = t(score.muted ? "Unmute film" : "Mute film");
-    toggle.dataset.muted = String(score.muted);
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
-  }
-
-  function alignScore() {
-    if (!score.muted && score.readyState >= 1 && Math.abs(score.currentTime - loop.currentTime) > .2) {
-      score.currentTime = loop.currentTime;
-    }
-  }
-
-  function syncSound() {
-    if (score.muted || loop.paused || loop.readyState < 3 || poster.hidden || !visible || document.hidden) {
-      score.pause();
-      return;
-    }
-    alignScore();
-    if (score.paused) {
-      score.play().catch(reason => {
-        if (reason.name === "AbortError") return;
-        score.muted = true;
-        labelSound();
-      });
-    }
-  }
-
   function sync() {
     const active = !poster.hidden && visible && !document.hidden && !preferStill() && !failed;
     loop.autoplay = active;
-    toggle.hidden = !active || !loop.classList.contains("ready") || !!score.error;
+    setSoundActive(active && loop.classList.contains("ready"));
     if (!active) {
-      score.pause();
       loop.pause();
       return;
     }
@@ -1838,15 +1886,14 @@ function initializeRefineryFilm(hero, compact) {
       loop.play().catch(reason => {
         if (reason.name === "AbortError" || loop.error || !loop.paused) return;
         // A browser may prohibit even muted playback. Keep the matching still.
-        toggle.hidden = true;
+        setSoundActive(false);
         loop.classList.remove("ready");
-        score.pause();
       });
     }
   }
 
   function reset() {
-    score.pause();
+    setSoundActive(false);
     loop.classList.remove("ready");
     loop.removeAttribute("src");
     loop.load();
@@ -1855,27 +1902,12 @@ function initializeRefineryFilm(hero, compact) {
     sync();
   }
 
-  score.muted = true;
-  labelSound();
-  toggle.addEventListener("click", () => {
-    if (!score.hasAttribute("src")) score.src = score.dataset.src;
-    score.muted = !score.muted;
-    labelSound();
-    syncSound();
-  });
-  score.addEventListener("loadedmetadata", alignScore);
-  score.addEventListener("error", () => { toggle.hidden = true; });
   loop.addEventListener("playing", () => {
     loop.classList.add("ready");
-    toggle.hidden = poster.hidden || !!score.error;
-    syncSound();
+    setSoundActive(loop.autoplay && !poster.hidden && !document.hidden);
   });
-  loop.addEventListener("waiting", () => score.pause());
-  loop.addEventListener("pause", () => score.pause());
-  loop.addEventListener("timeupdate", alignScore);
   loop.addEventListener("error", () => {
     if (!loop.error) return;
-    score.pause();
     loop.classList.remove("ready");
     if (format === "webm") {
       format = "mp4";
@@ -1886,7 +1918,6 @@ function initializeRefineryFilm(hero, compact) {
     sync();
   });
 
-  window.addEventListener("aztexnogaz:languagechange", labelSound);
   document.addEventListener("visibilitychange", sync);
   let still = preferStill();
   function respectPreference() {

@@ -35,15 +35,15 @@
     <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="icon" href="assets/industry/flame.webp" />
-    <link rel="stylesheet" href="styles.css?v=20261216-autoplay" />
-    <link rel="stylesheet" href="hero-3d.css?v=20261216-autoplay" />
+    <link rel="stylesheet" href="styles.css?v=20261216-autoplay2" />
+    <link rel="stylesheet" href="hero-3d.css?v=20261216-autoplay2" />
     <script type="importmap">
       {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
     </script>
-    <script defer src="vendor/lucide/icons.js?v=20261216-autoplay"></script>
-    <script defer src="i18n.js?v=20261216-autoplay"></script>
-    <script defer src="script.js?v=20261216-autoplay"></script>
-    <script type="module" src="hero-3d.js?v=20261216-autoplay"></script>
+    <script defer src="vendor/lucide/icons.js?v=20261216-autoplay2"></script>
+    <script defer src="i18n.js?v=20261216-autoplay2"></script>
+    <script defer src="script.js?v=20261216-autoplay2"></script>
+    <script type="module" src="hero-3d.js?v=20261216-autoplay2"></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#products">Skip to products</a>
@@ -150,7 +150,6 @@
           <img class="hero-photo film-poster" src="film/dusk-wide.webp" fetchpriority="high" alt="" />
         </picture>
         <video id="refinery-loop" autoplay muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback></video>
-        <audio id="refinery-score" data-src="film/dusk-score.m4a" loop preload="none" aria-hidden="true"></audio>
         <img class="hero-photo regulation-photo" data-photo="assets/industry/regulation.webp" data-compact="assets/industry/regulation-mobile.webp" alt="" hidden />
         <img class="hero-photo" data-photo="assets/industry/technical.webp" alt="" hidden />
         <div class="section-inner">
@@ -190,7 +189,7 @@
             <button type="button" data-step="-1" aria-label="Previous slide"><i data-lucide="arrow-left"></i></button>
             <button type="button" data-step="1" aria-label="Next slide"><i data-lucide="arrow-right"></i></button>
             <div class="slide-count" aria-hidden="true"><span>01</span><div></div>03</div>
-            <button type="button" id="sound-toggle" aria-label="Unmute film" title="Unmute film" aria-controls="refinery-score" data-muted="true" hidden>
+            <button type="button" id="sound-toggle" aria-label="Unmute film" title="Unmute film" aria-controls="refinery-loop" data-score="film/dusk-score.m4a" data-muted="true" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 4.5 5.8 9H2.5v6h3.3l5.2 4.5z" />
                 <path class="muted-icon" d="m16 9 6 6m0-6-6 6" />

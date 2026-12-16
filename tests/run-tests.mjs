@@ -298,12 +298,10 @@ test("the refinery opens automatically with only an opt-in soundtrack control", 
     assert.ok(loop.includes(" " + attr), attr);
   }
   assert.doesNotMatch(loop, /\ssrc=|\scontrols/);
-  assert.match(hero, /id="sound-toggle"[^>]+aria-controls="refinery-score"[^>]+data-muted="true"/);
+  assert.match(hero, /id="sound-toggle"[^>]+aria-controls="refinery-loop" data-score="film\/dusk-score\.m4a" data-muted="true"/);
   assert.equal((hero.match(/<button\b/g) || []).length, 3);
   assert.doesNotMatch(html, /id="(?:watch-film|motion-toggle|brand-film)"/);
-  const score = hero.match(/<audio id="refinery-score"[^>]*><\/audio>/)?.[0] || "";
-  assert.match(score, /data-src="film\/dusk-score\.m4a" loop preload="none"/);
-  assert.doesNotMatch(score, /\ssrc=|\scontrols|autoplay/);
+  assert.doesNotMatch(hero, /<audio\b/);
 });
 
 test("refinery media stays within the page budgets and Pages file limit", async () => {
