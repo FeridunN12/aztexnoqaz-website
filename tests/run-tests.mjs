@@ -319,28 +319,58 @@ test("refinery media stays within the page budgets and Pages file limit", async 
   await checkFile("aztexnoqaz.mp4", 25 * 1024);
 });
 
-test("Our Tools links all six chapters to the supplied GLB, thumbnails and accessible stills", async () => {
-  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
-  const glb = await readFile(new URL("../assets/3d/aztexnoqaz-six-product-studies.glb", import.meta.url));
+async function readGalleryModel(file, name) {
+  const path = "../assets/3d/gallery/" + file + ".glb";
+  const glb = await readFile(new URL(path, import.meta.url));
   assert.equal(glb.toString("ascii", 0, 4), "glTF");
+  assert.equal(glb.readUInt32LE(8), glb.length);
+  assert.ok(glb.length <= 1.5 * 1024 * 1024, file);
   const manifest = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
   const roots = manifest.scenes[manifest.scene].nodes.map(id => manifest.nodes[id].name);
+  assert.deepEqual(roots, [name]);
+  return manifest;
+}
+
+test("Our Tools pairs each film exterior with its own artwork, stills and optional interior", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
+  const triangles = [91496, 71274, 45380, 37426, 95180, 34978];
+  const plates = [0, 7, 8, 1, 0, 1];
+  const movingParts = ["ERG_SECTION_FRONT_ASSEMBLY", "MACBAT_HINGE", "EK280_COVER"];
   const models = runInNewContext(viewer.slice(viewer.indexOf("const chapters ="), viewer.indexOf("const copy =")) + "chapters");
   const chapters = [...html.matchAll(/data-chapter="(\d+)"/g)].map(match => Number(match[1]));
-  assert.match(html, /id="film-heading">Our Tools<\/h2>/);
+  assert.match(html, /id="film-heading">Featured equipment<\/h2>/);
+  assert.ok(html.includes('class="gallery-catalog" href="#products"'));
   assert.equal(models.length, 6);
+  assert.equal(new Set(models.map(model => model.file)).size, 6);
   assert.deepEqual(chapters, [0, 1, 2, 3, 4, 5]);
   const copy = runInNewContext(viewer.slice(viewer.indexOf("const copy ="), viewer.indexOf("const languageCopy =")) + "copy");
   for (const language of ["az", "en", "tr", "ru", "ka"]) {
-    const { outside, inside, keys } = copy[language];
+    const { outside, inside, keys, description, variant, conceptual, exterior, cad } = copy[language];
+    assert.ok(description.includes("AzTexnoQaz"));
+    assert.ok(variant.includes("EGV 1032"));
+    assert.equal(new Set([variant, conceptual, exterior, cad]).size, 4);
     assert.equal(outside.length, models.length);
     assert.equal(inside.length, models.filter(model => model.mode !== "exterior").length);
     assert.ok([...outside, ...inside, keys].every(text => text.trim().length > 0));
   }
+  assert.ok(html.includes(copy.en.description));
   for (const index of chapters) {
     const model = models[index];
-    assert.ok(roots.includes(model.key), model.key);
+    const gltf = await readGalleryModel(model.file, model.key);
+    const parts = gltf.meshes.flatMap(mesh => mesh.primitives);
+    const count = parts.reduce((sum, part) => sum + gltf.accessors[part.indices].count / 3, 0);
+    assert.equal(count, triangles[index], model.title);
+    const mapped = parts.filter(part => gltf.materials[part.material].pbrMetallicRoughness.baseColorTexture);
+    assert.equal(mapped.length, plates[index]);
+    assert.ok(mapped.every(part => part.attributes.TEXCOORD_0 !== undefined));
+    assert.equal(gltf.images?.length || 0, plates[index]);
+    assert.ok((gltf.images || []).every(img => img.mimeType === "image/png" && img.bufferView !== undefined));
+    if (model.mode !== "exterior") {
+      const study = await readGalleryModel(model.file + "-interior", model.key);
+      assert.ok(study.nodes.some(node => node.name === movingParts[index]), model.title);
+    }
+    assert.ok(html.includes('data-thumb="assets/3d/thumb-' + (index + 1) + '.webp'));
     const variants = ["chapter", "thumb"];
     if (model.mode !== "exterior") variants.push("interior");
     for (const variant of variants) {
@@ -378,7 +408,7 @@ test("one-finger rotation stops for pinches and cancelled touches, then resumes 
   const noop = () => {};
   runInNewContext(code + "bindModelDrag();", {
     shell, view, window: new EventTarget(), loaded: true, staticView: false, drag: null,
-    detail: { getAttribute: () => "false" }, previewMovement: noop, settleMovement: noop,
+    poster: { hidden: true }, detail: { getAttribute: () => "false" }, previewMovement: noop, settleMovement: noop,
     invalidate: noop, clamp: (v, min, max) => Math.min(max, Math.max(min, v))
   });
   function finger(type, x, id = 1) {

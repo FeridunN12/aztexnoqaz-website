@@ -58,9 +58,17 @@ matching WebP under `assets/catalogue/` for each seed JPEG or PNG. Also provide
 a full-size WebP alongside each PNG. Uploaded `/media/` URLs pass through
 unchanged. Run `npm test` to check the image variants.
 
-Our Tools keeps the six original models in one GLB. The gallery loads Three.js,
-the GLB and the lighting and material module (`product-studio.js`) when the
-visitor approaches `#scroll-sequence`. Keep the module URL in `hero-3d.js`
+The Our Tools link opens Featured equipment. Its six independent exterior GLBs
+in `assets/3d/gallery/` use the film geometry, material palette and printed
+graphics. The three `-interior` files retain the conceptual assemblies and
+animation hooks from the original study. The combined source GLB is retained
+for reproducibility. The gallery loads Three.js and `product-studio.js` near
+`#scroll-sequence`, then fetches each view on first use. A matching still
+covers loading and remains available if a particular request fails.
+See [the production export](https://github.com/FeridunN12/aztexnoqaz-website/blob/studio/refinery-production/production/GALLERY.md)
+for geometry and texture generation.
+
+Keep the module URL in `hero-3d.js`
 versioned with the scripts in `index.html`. Use the chapter buttons, timeline
 or optional scroll mode to change products. Drag or use arrow keys to rotate,
 use + and - to zoom, then drag or use the arrows to pan. Home resets the view.
@@ -360,12 +368,10 @@ confirmation, rollback, language switching, and desktop/mobile layouts.
 
 ## Known Limitations
 
-- The homepage 3D sequence is an interactive visual study of six product
-  families. Its opening interior views are conceptual, not manufacturer CAD or
-  service instructions. The BROEN exterior is based on a manufacturer STEP
-  file. See [3d-evidence-ledger.md](3d-evidence-ledger.md) for product sources,
-  variant limits, and scope of accuracy. The interactive sequence uses the
-  web-ready GLB.
+- The 3D gallery shows selected models from the broader catalogue. Three
+  conceptual interiors illustrate component layouts. The BROEN exterior uses
+  a manufacturer STEP reference. See [the source notes](3d-evidence-ledger.md)
+  for model variants and limits of accuracy.
 - The valve, technical specialist and refinery scenes are generated
   illustrations. They do not document AzTexnoQaz facilities or personnel.
   Catalogue records and manufacturer marks are supplied separately.

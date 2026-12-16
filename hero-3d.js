@@ -12,104 +12,113 @@ const reviewOptions = new URLSearchParams(location.search);
 const forceStatic = reviewOptions.get('motion') === 'static';
 
 const chapters = [
-  { key: "ESKA_ERG_H1", title: "ESKA ERG-H1", mode: "section", angle: -.44, pitch: .31 },
-  { key: "PLUM_MACBAT_5", title: "PLUM MacBAT 5", mode: "lid", angle: .39, pitch: .17 },
-  { key: "HONEYWELL_ELSTER_EK280", title: "ELSTER EK280", mode: "case", angle: .40, pitch: .21 },
-  { key: "ESKA_EGV1025_REFERENCE", title: "ESKA EGV", mode: "exterior", angle: .34, pitch: .37 },
-  { key: "BROEN_BALLOMAX_REFERENCE", title: "BROEN Ballomax · DN65", mode: "exterior", angle: -.57, pitch: .33 },
-  { key: "NATEK_AG4TC_CATALOG_REFERENCE", title: "NATEK AG4TC", mode: "exterior", angle: .41, pitch: .24 }
+  { file: "erg-h1", key: "ESKA_ERG_H1", title: "ESKA ERG-H1", mode: "section", angle: .47, pitch: .21 },
+  { file: "macbat-5", key: "PLUM_MACBAT_5", title: "PLUM MacBAT 5", mode: "lid", angle: -.33, pitch: .13 },
+  { file: "ek280", key: "HONEYWELL_ELSTER_EK280", title: "Elster EK280", mode: "case", angle: .31, pitch: .14 },
+  { file: "egv", key: "ESKA_EGV", title: "ESKA EGV", mode: "exterior", angle: -.63, pitch: .23 },
+  { file: "ballomax-dn65", key: "BROEN_BALLOMAX_REFERENCE", title: "BROEN Ballomax · DN65", mode: "exterior", angle: -.47, pitch: .23 },
+  { file: "ag4tc", key: "NATEK_AG4TC_CATALOG_REFERENCE", title: "NATEK AG4TC", mode: "exterior", angle: .26, pitch: .18 }
 ];
 
 const copy = {
   az: {
     outside: [
-      "Dairəvi gövdə, qırmızı qapaq və ön tərəfdə qızılı rəngli birləşmə.",
+      "Yuxarıda dairəvi qapaq, öndə və altda latun birləşmələr.",
       "Qara ön panel, ekran və altı düymə.",
       "Enli ekran, dairəvi optik port və dörd ox düyməsi.",
-      "İki flanş arasında yumru gövdə və üstündə qara ESKA bloku.",
+      "Yivli birləşmələri və üstündə qara elektromaqnit sarğısı olan klapan.",
       "İki flanşlı gövdə və uzun qara dəstək.",
-      "Üstdə iki birləşmə və qara-qırmızı barabanlı sayğac pəncərəsi."
+      "Yuxarıda iki latun birləşmə, ön tərəfdə qara və qırmızı barabanlı sayğac pəncərəsi."
     ],
     inside: ["Şərti kəsikdə yay və ştok görünür.", "Şərti daxili görünüşdə batareyalar və klemmlər görünür.", "Şərti görünüşdə qapaq sağda, elektron lövhə soldadır."],
     keys: "Görünüşü dəyişmək üçün ox düymələrindən, miqyas üçün + və −, ilkin görünüş üçün Home düyməsindən istifadə edin.",
-    details: ["Qaz təzyiq tənzimləyicisi", "Həcm korrektorı", "Həcm korrektorı", "Avtomatik bağlama klapanı", "Kürəvi klapan · DN65", "Membranlı qaz sayğacı"],
-    conceptual: "KONSEPTUAL DAXİLİ GÖRÜNÜŞ · İSTEHSALÇI CAD MODELİ DEYİL",
-    exterior: "XARİCİ GÖRÜNÜŞ · VARİANT TƏSDİQLƏNMƏYİB",
-    cad: "İSTEHSALÇININ STEP MODELİ · XARİCİ FORMA",
+    details: ["Qaz təzyiq tənzimləyicisi", "Həcm korrektoru", "Həcm korrektoru", "Avtomatik bağlama klapanı", "Kürəvi klapan · DN65", "Membranlı qaz sayğacı"],
+    conceptual: "ŞƏRTİ DAXİLİ GÖRÜNÜŞ",
+    exterior: "XARİCİ GÖRÜNÜŞ",
+    variant: "NÜMUNƏ · EGV 1032",
+    cad: "STEP MODELİ ƏSASINDA",
     scroll: "Sürüşdürmə rejimini aç", static: "HƏRƏKƏTSİZ BAXIŞ",
-    description: "Quruluşuna baxmaq üçün məhsul seçin. Daxili görünüşlər konseptual təsvirlərdir.",
+    description: "AzTexnoQaz-ın təklif etdiyi qaz sayğacları, həcm korrektorları, təzyiq tənzimləyiciləri və klapanlar arasından seçilmiş modellərlə tanış olun.",
     evidence: "Texniki mənbələr və məhdudiyyətlər"
   },
   en: {
     outside: [
-      "Round housing with a red cap and a gold-coloured front connection.",
+      "Bolted upper housing with brass connections at the front and base.",
       "Black faceplate with a display and six keys.",
       "Wide display, circular optical port and four arrow keys.",
-      "Rounded body between two flanges with a black ESKA unit on top.",
+      "Threaded valve body with a black solenoid coil and side connector.",
       "Two flanged ends and a long black lever above the body.",
-      "Two connections above a meter window with black and red wheels."
+      "Two brass connections above an offset register with black and red wheels."
     ],
     inside: ["Conceptual cutaway showing the spring and stem.", "Conceptual interior showing batteries and terminals.", "Conceptual view with the cover to the right of the circuit board."],
     keys: "Use arrow keys to adjust the view, + and − to zoom, and Home to reset.",
     details: ["Gas pressure regulator", "Volume corrector", "Volume corrector", "Automatic shut-off valve", "Ball valve · DN65", "Diaphragm gas meter"],
-    conceptual: "CONCEPTUAL INTERIOR · NOT MANUFACTURER CAD",
-    exterior: "EXTERIOR STUDY · VARIANT UNCONFIRMED", cad: "MANUFACTURER STEP MODEL · EXTERIOR",
+    conceptual: "CONCEPTUAL INTERIOR",
+    exterior: "EXTERIOR VIEW",
+    variant: "EXAMPLE SHOWN · EGV 1032",
+    cad: "BASED ON MANUFACTURER CAD",
     scroll: "Enable scroll mode", static: "STATIC VIEW",
-    description: "Select a product to inspect its design. Interior views are conceptual illustrations.",
+    description: "Explore a selection of gas meters, volume correctors, regulators and valves supplied by AzTexnoQaz.",
     evidence: "Engineering sources and limitations"
   },
   tr: {
     outside: [
-      "Yuvarlak gövde, kırmızı kapak ve önde altın renkli bağlantı.",
+      "Cıvatalı üst gövde, önde ve altta pirinç bağlantılar.",
       "Siyah ön panelde ekran ve altı tuş.",
       "Geniş ekran, yuvarlak optik bağlantı noktası ve dört yön tuşu.",
-      "İki flanş arasında yuvarlak gövde ve üstünde siyah ESKA ünitesi.",
+      "Dişli bağlantılı vana gövdesi, üstte siyah bobin ve yanda elektrik bağlantısı.",
       "İki flanşlı gövde ve üzerinde uzun siyah kol.",
-      "Siyah ve kırmızı tamburlu sayaç penceresinin üzerinde iki bağlantı."
+      "Üstte iki pirinç bağlantı, önde siyah ve kırmızı tamburlu sayaç penceresi."
     ],
     inside: ["Temsili kesitte yay ve mil görülüyor.", "Temsili iç görünümde piller ve klemensler görülüyor.", "Temsili görünümde kapak devre kartının sağında."],
     keys: "Görünümü ayarlamak için ok tuşlarını, yakınlaştırıp uzaklaştırmak için + ve −, sıfırlamak için Home tuşunu kullanın.",
     details: ["Gaz basınç regülatörü", "Hacim düzeltici", "Hacim düzeltici", "Otomatik kapatma vanası", "Küresel vana · DN65", "Diyaframlı gaz sayacı"],
-    conceptual: "KAVRAMSAL İÇ GÖRÜNÜM · ÜRETİCİ CAD MODELİ DEĞİL",
-    exterior: "DIŞ GÖRÜNÜM · VARYANT DOĞRULANMADI", cad: "ÜRETİCİ STEP MODELİ · DIŞ GÖRÜNÜM",
+    conceptual: "TEMSİLİ İÇ GÖRÜNÜM",
+    exterior: "DIŞ GÖRÜNÜM",
+    variant: "ÖRNEK MODEL · EGV 1032",
+    cad: "ÜRETİCİ CAD MODELİNE DAYALI",
     scroll: "Kaydırma modunu aç", static: "SABİT GÖRÜNÜM",
-    description: "Tasarımını incelemek için bir ürün seçin. İç görünümler temsili çizimlerdir.",
+    description: "AzTexnoQaz’ın tedarik ettiği gaz sayaçları, hacim düzelticiler, basınç regülatörleri ve vanalardan seçilen modelleri inceleyin.",
     evidence: "Teknik kaynaklar ve sınırlamalar"
   },
   ru: {
     outside: [
-      "Круглый корпус с красным колпачком и золотистым патрубком спереди.",
+      "Крышка на болтах и латунные патрубки спереди и снизу.",
       "Чёрная передняя панель с экраном и шестью клавишами.",
       "Широкий экран, круглый оптический порт и четыре клавиши со стрелками.",
-      "Округлый корпус между двумя фланцами, сверху чёрный блок ESKA.",
+      "Корпус с резьбовыми патрубками, чёрная катушка и боковой разъём.",
       "Два фланца и длинная чёрная рукоятка над корпусом.",
-      "Два патрубка над окошком счётчика с чёрными и красными барабанами."
+      "Два латунных патрубка над смещённым влево окошком счётчика с чёрными и красными барабанами."
     ],
     inside: ["На схематическом разрезе видны пружина и шток.", "Внутри схематически показаны батареи и клеммы.", "На схеме крышка расположена справа от печатной платы."],
     keys: "Меняйте ракурс или положение стрелками, масштаб клавишами + и −. Home возвращает исходный вид.",
     details: ["Регулятор давления газа", "Корректор объёма", "Корректор объёма", "Автоматический запорный клапан", "Шаровой кран · DN65", "Мембранный счётчик газа"],
-    conceptual: "КОНЦЕПТУАЛЬНЫЙ РАЗРЕЗ · НЕ CAD ПРОИЗВОДИТЕЛЯ",
-    exterior: "ВНЕШНИЙ ВИД · ВАРИАНТ НЕ ПОДТВЕРЖДЁН", cad: "STEP-МОДЕЛЬ ПРОИЗВОДИТЕЛЯ · ВНЕШНИЙ ВИД",
+    conceptual: "СХЕМАТИЧНЫЙ РАЗРЕЗ",
+    exterior: "ВНЕШНИЙ ВИД",
+    variant: "ПРИМЕР МОДЕЛИ · EGV 1032",
+    cad: "ПО CAD-МОДЕЛИ ПРОИЗВОДИТЕЛЯ",
     scroll: "Включить прокрутку", static: "СТАТИЧНЫЙ ВИД",
-    description: "Выберите изделие, чтобы изучить его конструкцию. Внутреннее устройство показано схематично.",
+    description: "Познакомьтесь с несколькими моделями газовых счётчиков, корректоров объёма, регуляторов давления и клапанов из ассортимента AzTexnoQaz.",
     evidence: "Технические источники и ограничения"
   },
   ka: {
     outside: [
-      "მრგვალი კორპუსი წითელი თავსახურით და წინ ოქროსფერი შეერთებით.",
+      "ჭანჭიკებით დამაგრებული ზედა ხუფი და სპილენძის შენადნობის შემაერთებლები წინ და ქვემოთ.",
       "შავი წინა პანელი ეკრანით და ექვსი ღილაკით.",
       "ფართო ეკრანი, მრგვალი ოპტიკური პორტი და ოთხი ისრიანი ღილაკი.",
-      "მომრგვალებული კორპუსი ორ მილტუჩს შორის, ზემოთ შავი ESKA ბლოკით.",
+      "ხრახნიანი სარქვლის კორპუსი შავი ელექტრომაგნიტური კოჭითა და გვერდითი კონექტორით.",
       "ორი მილტუჩი და გრძელი შავი ბერკეტი კორპუსის ზემოთ.",
-      "ორი შეერთება მრიცხველის ფანჯრის ზემოთ. ფანჯარაში შავი და წითელი დოლურებია."
+      "ზემოთ ორი ხრახნიანი შემაერთებელია, წინა მხარეს კი მარცხნივ გადაწეული სარკმელი შავი და წითელი დოლურებით."
     ],
     inside: ["სქემატურ ჭრილში ჩანს ზამბარა და ღერო.", "შიდა ხედზე სქემატურად ნაჩვენებია ელემენტები და კონტაქტები.", "სქემაზე თავსახური ელექტრონული დაფის მარჯვნივაა."],
     keys: "ხედის შესაცვლელად გამოიყენეთ ისრები, მასშტაბისთვის + და −, საწყის ხედზე დასაბრუნებლად Home.",
     details: ["გაზის წნევის რეგულატორი", "მოცულობის კორექტორი", "მოცულობის კორექტორი", "ავტომატური ჩამკეტი სარქველი", "ბურთულიანი სარქველი · DN65", "მემბრანული გაზის მრიცხველი"],
-    conceptual: "კონცეპტუალური შიდა ხედი · არაა მწარმოებლის CAD",
-    exterior: "გარე ხედი · ვარიანტი დაუდასტურებელია", cad: "მწარმოებლის STEP მოდელი · გარე ფორმა",
+    conceptual: "სქემატური შიდა ხედი",
+    exterior: "გარე ხედი",
+    variant: "ნიმუში · EGV 1032",
+    cad: "მწარმოებლის CAD მოდელის მიხედვით",
     scroll: "გადახვევის ჩართვა", static: "სტატიკური ხედი",
-    description: "კონსტრუქციის სანახავად აირჩიეთ პროდუქტი. შიდა ხედები სქემატური ილუსტრაციებია.",
+    description: "დაათვალიერეთ AzTexnoQaz-ის ასორტიმენტიდან შერჩეული გაზის მრიცხველები, მოცულობის კორექტორები, წნევის რეგულატორები და სარქველები.",
     evidence: "ტექნიკური წყაროები და შეზღუდვები"
   }
 };
@@ -122,7 +131,7 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-let THREE, renderer, scene, camera, studio, lastPose;
+let THREE, renderer, scene, camera, studio, loader, lastPose;
 const view = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0 };
 let loaded = false;
 let scheduled = false;
@@ -130,7 +139,10 @@ let raf = 0;
 let progress = 0;
 let lastTriangles = 0;
 const frameTimes = [];
-const groups = [];
+// Film exteriors and independent interior illustrations are each fetched once.
+const groups = new Map();
+const pending = new Set();
+const failed = new Set();
 const hooks = new Map();
 const baseTransforms = new WeakMap();
 
@@ -138,6 +150,7 @@ let scrolling = false;
 let staticView = false;
 let webglUnavailable = reviewOptions.get("webgl") === "off" || forceStatic;
 let started = false;
+let firstFrame = true;
 let nearGallery = false;
 let moving = false;
 let drag;
@@ -205,28 +218,26 @@ function setLabel(index) {
   $("#caption-index").innerHTML = `${String(index + 1).padStart(2, "0")} <span>/ 06</span>`;
   $("#caption-title").textContent = chapter.title;
   $("#caption-detail").textContent = localized.details[index];
-  $("#caption-status").textContent = chapter.mode === "exterior" ? (index === 4 ? localized.cad : localized.exterior) : localized.conceptual;
   chapterButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   timeline.setAttribute("aria-valuetext", chapter.title);
   if (index !== activeChapter) centerView();
   activeChapter = index;
   syncInterior();
-  if (nearGallery && (!loaded || staticView)) {
-    const variant = showingInterior() ? "interior" : "chapter";
-    poster.src = "assets/3d/" + variant + "-" + (index + 1) + ".webp?v=2";
-  }
-  updateControls();
+  if (nearGallery && (!loaded || staticView)) showStill();
+  else updateControls();
 }
 
 function localizeControls() {
   $("#model-disclosure").textContent = scrolling ? t("Exit scroll mode") : languageCopy().scroll;
   scrollMode.setAttribute("aria-pressed", String(scrolling));
-  status.textContent = staticView ? languageCopy().static : loaded ? "" : t("Loading 3D models");
+  const file = modelFile();
+  status.textContent = staticView || failed.has(file) ? languageCopy().static
+    : groups.has(file) ? "" : t("Loading 3D models");
 }
 
 function localizePanel() {
   const localized = languageCopy();
-  $("#film-heading").textContent = t("Our Tools");
+  $("#film-heading").textContent = t("Featured equipment");
   $("#film-description").textContent = localized.description;
   $("#evidence-link").textContent = localized.evidence;
   $("#model-keys").textContent = localized.keys;
@@ -242,7 +253,7 @@ function sampleSurfaces(root) {
     if (!mesh.isMesh) return;
     const positions = mesh.geometry.attributes.position;
     const points = [];
-    const step = Math.max(1, Math.floor(positions.count / 180));
+    const step = Math.max(1, Math.floor(positions.count / 1200));
     for (let i = 0; i < positions.count; i += step) {
       points.push(new THREE.Vector3().fromBufferAttribute(positions, i));
     }
@@ -251,9 +262,9 @@ function sampleSurfaces(root) {
   return samples;
 }
 
-function frameModel(index, open, azimuth, elevation) {
-  const holder = groups[index];
-  const pose = index + "/" + open;
+function frameModel(holder, open, azimuth, elevation) {
+  const index = holder.userData.chapterIndex;
+  const pose = holder.name + "/" + open;
   if (pose !== lastPose) {
     holder.updateMatrixWorld(true);
     lastPose = pose;
@@ -297,15 +308,15 @@ function frameModel(index, open, azimuth, elevation) {
   return studio.render(scene, camera, floor, pose);
 }
 
-function animateChapter(index, local) {
+function animateChapter(holder, index, local) {
   const h = hooks.get(index);
-  const open = index < 3 ? smooth(.32, .54, local) * (1 - smooth(.78, .94, local)) : 0;
-  if (index === 0) {
+  const open = showingInterior() ? smooth(.32, .54, local) * (1 - smooth(.78, .94, local)) : 0;
+  if (open && index === 0) {
     h.sectionInternals.forEach(object => { object.visible = open > .035; });
     setTransform(h.sectionAssembly, { position: [.96 * open, 0, .28 * open] });
-  } else if (index === 1) {
+  } else if (open && index === 1) {
     setTransform(h.macbatHinge, { rotation: [0, -2.70 * open, 0] });
-  } else if (index === 2) {
+  } else if (open && index === 2) {
     h.ekFasteners.forEach((object, i) => setTransform(object, {
       position: [0, 0, (.045 + (i % 2) * .012) * open],
       rotation: [0, Math.PI * 2.15 * open, 0]
@@ -315,7 +326,7 @@ function animateChapter(index, local) {
   const angle = chapters[index].angle + Math.sin(local * Math.PI * 2) * (index < 3 ? 0.16 : 0.41);
   const yaw = angle * (1 - open * 0.81) + view.yaw;
   const pitch = clamp(chapters[index].pitch - open * 0.11 + view.pitch, 0.05, 1.12);
-  return frameModel(index, open, yaw, pitch);
+  return frameModel(holder, open, yaw, pitch);
 }
 
 function updateScene() {
@@ -339,12 +350,29 @@ function renderAt(value) {
   // At the exact end of the sequence hold the last complete exterior.
   if (progress >= 0.99999) { active = chapters.length - 1; local = 1; }
   if (active !== activeChapter) setLabel(active);
-  groups.forEach((group, i) => { group.visible = i === active; });
   timeline.value = String(progress);
   timeline.style.setProperty("--progress", progress * 100 + "%");
   syncInterior();
+  const file = modelFile();
+  const holder = groups.get(file);
+  if (!holder) {
+    // Keep the correct still under the caption during loading or a failed request.
+    if (!pending.has(file) && !failed.has(file)) loadModel(active, showingInterior(), file);
+    showStill();
+    return;
+  }
+  if (!poster.hidden) {
+    poster.hidden = true;
+    canvas.style.visibility = "";
+    setStillAccessibility(false);
+    shell.removeAttribute("aria-busy");
+    localizeControls();
+    updateControls();
+  }
+  groups.forEach(group => { group.visible = group === holder; });
   const start = performance.now();
-  lastTriangles = animateChapter(active, local);
+  lastTriangles = animateChapter(holder, active, local);
+  stage.dataset.model = file;
   frameTimes.push(performance.now()-start);
   if (frameTimes.length > 180) frameTimes.shift();
   stage.dataset.chapter = String(active + 1);
@@ -352,7 +380,13 @@ function renderAt(value) {
   stage.dataset.progress = progress.toFixed(6);
   stage.dataset.triangles = String(lastTriangles);
   stage.dataset.renderMs = (frameTimes.reduce((a,b)=>a+b,0)/frameTimes.length).toFixed(2);
-  stage.dataset.pose = JSON.stringify(groups[active].children[0].children.filter(o=>o.name.includes('COVER')||o.name.includes('HINGE')||o.name.includes('FRONT_ASSEMBLY')).map(o=>({n:o.name,p:o.position.toArray(),r:o.rotation.toArray()})));
+  stage.dataset.pose = JSON.stringify(holder.children[0].children
+    .filter(part => /COVER|HINGE|FRONT_ASSEMBLY/.test(part.name))
+    .map(part => ({ n: part.name, p: part.position.toArray(), r: part.rotation.toArray() })));
+  if (firstFrame) {
+    firstFrame = false;
+    window.dispatchEvent(new CustomEvent("aztexnoqaz-preview-ready"));
+  }
 }
 
 function invalidate() {
@@ -403,7 +437,7 @@ async function boot() {
     const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
       import("three"),
       import("three/addons/loaders/GLTFLoader.js"),
-      import("./product-studio.js?v=20261216-autoplay2")
+      import("./product-studio.js?v=20261216-viewer1")
     ]);
     THREE = library;
     scene = new THREE.Scene();
@@ -414,31 +448,13 @@ async function boot() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.94;
     studio = createStudio(renderer, scene);
-    const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync("assets/3d/aztexnoqaz-six-product-studies.glb?v=1");
-    for (let index = 0; index < chapters.length; index++) {
-      const source = gltf.scene.getObjectByName(chapters[index].key);
-      if (!source) throw new Error(`Missing 3D scene: ${chapters[index].key}`);
-      const holder = new THREE.Group();
-      holder.name = `Chapter ${index + 1} · ${chapters[index].key}`;
-      holder.userData.chapterIndex = index;
-      scene.add(holder);
-      source.updateMatrixWorld(true);
-      const bounds = new THREE.Box3().setFromObject(source);
-      const center = bounds.getCenter(new THREE.Vector3());
-      const size = bounds.getSize(new THREE.Vector3());
-      const maxDimension = Math.max(size.x, size.y, size.z);
-      const fit = 2.95 / maxDimension;
-      source.scale.setScalar(fit);
-      source.position.copy(center).multiplyScalar(-fit);
-      holder.add(source);
-      holder.visible = false;
-      studio.style(source);
-      holder.userData.samples = sampleSurfaces(source);
-      groups.push(holder);
-      cacheHooks(holder);
-    }
-    groups[0].visible = true;
+    loader = new GLTFLoader();
+    // Decode the embedded PNGs through img-src. ImageBitmapLoader fetches
+    // blob URLs, which our production connect-src policy deliberately excludes.
+    loader.register(parser => {
+      parser.textureLoader = new THREE.TextureLoader(loader.manager);
+      return { name: "GalleryImageLoader" };
+    });
     canvas.classList.add("is-ready");
     loaded = true;
     new ResizeObserver(resize).observe(canvas);
@@ -452,14 +468,82 @@ async function boot() {
       get triangles() { return lastTriangles; },
       get dpr() { return renderer.getPixelRatio(); },
       get progress() { return progress; },
-      get loaded() { return loaded; },
+      get loaded() { return loaded && !staticView && stage.dataset.model === modelFile(); },
       setProgress(value) { goToProgress(value, true); },
       dispose() { clearTimeout(settleTimer); cancelAnimationFrame(raf); studio.dispose(); renderer.dispose(); }
     };
-    window.dispatchEvent(new CustomEvent("aztexnoqaz-preview-ready"));
   } catch (error) {
     usePosters();
     console.warn("Using the static catalogue views.", error);
+  }
+}
+
+function modelFile() {
+  const product = chapters[activeChapter];
+  return product.file + (showingInterior() ? "-interior" : "");
+}
+
+function setStillAccessibility(still) {
+  shell.tabIndex = still ? 0 : -1;
+  if (still) {
+    shell.setAttribute("role", "img");
+    shell.setAttribute("aria-labelledby", "caption-title caption-detail");
+    shell.setAttribute("aria-describedby", "model-description model-keys");
+  } else {
+    shell.removeAttribute("role");
+    shell.removeAttribute("aria-labelledby");
+    shell.removeAttribute("aria-describedby");
+  }
+  shell.classList.toggle("is-static", still);
+}
+
+function showStill() {
+  const variant = showingInterior() ? "interior" : "chapter";
+  const src = "assets/3d/" + variant + "-" + (activeChapter + 1) + ".webp?v=film1";
+  if (poster.getAttribute("src") !== src) poster.src = src;
+  delete stage.dataset.model;
+  poster.hidden = false;
+  canvas.style.visibility = "hidden";
+  setStillAccessibility(true);
+  shell.setAttribute("aria-busy", String(!staticView && !failed.has(modelFile())));
+  localizeControls();
+  updateControls();
+}
+
+async function loadModel(index, inside, file) {
+  pending.add(file);
+  try {
+    const gltf = await loader.loadAsync("assets/3d/gallery/" + file + ".glb?v=film1");
+    const source = gltf.scene.getObjectByName(chapters[index].key);
+    if (!source) throw new Error("Missing model " + file);
+    const holder = new THREE.Group();
+    holder.name = file;
+    holder.userData.chapterIndex = index;
+    const bounds = new THREE.Box3().setFromObject(source);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    // Retain the shared dequantization scale and offset of the film mesh.
+    const fit = 2.95 / Math.max(size.x, size.y, size.z);
+    source.scale.multiplyScalar(fit);
+    source.position.sub(center).multiplyScalar(fit);
+    holder.add(source);
+    holder.visible = false;
+    if (inside) {
+      studio.style(source);
+      cacheHooks(holder);
+    } else {
+      studio.styleExterior(source);
+    }
+    holder.userData.samples = sampleSurfaces(source);
+    scene.add(holder);
+    groups.set(file, holder);
+  } catch (error) {
+    failed.add(file);
+    console.warn("Using the matching still for " + file, error);
+  } finally {
+    pending.delete(file);
+    // A previous selection may finish out of order. Render only the current one.
+    if (file === modelFile() && !staticView) invalidate();
   }
 }
 
@@ -474,19 +558,9 @@ function updateMode() {
   const interactive = loaded && !staticView;
   centerView();
   canvas.hidden = !interactive;
-  shell.tabIndex = staticView ? 0 : -1;
-  if (staticView) {
-    shell.setAttribute("role", "img");
-    shell.setAttribute("aria-labelledby", "caption-title caption-detail");
-    shell.setAttribute("aria-describedby", "model-description model-keys");
-  } else {
-    shell.removeAttribute("role");
-    shell.removeAttribute("aria-labelledby");
-    shell.removeAttribute("aria-describedby");
-  }
-  shell.classList.toggle("is-static", staticView);
+  setStillAccessibility(!interactive);
   viewer.classList.toggle("awaiting-model", !interactive && !staticView);
-  poster.hidden = interactive;
+  if (!interactive) poster.hidden = false;
   $(".viewer-controls").hidden = !interactive;
   localizePanel();
   if (interactive) resize();
@@ -505,7 +579,7 @@ function startViewer() {
   boot();
 }
 
-// Catalogue-only visits need neither Three.js nor the large model.
+// Catalogue-only visits need neither Three.js nor model downloads.
 const observer = new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting) startViewer();
 }, { rootMargin: "160px" });
@@ -544,13 +618,18 @@ const description = $("#model-description");
 
 function showingInterior() {
   const local = progress * chapters.length - activeChapter;
-  return activeChapter < 3 && local >= .43 && local < .86;
+  return activeChapter < 3 && local > .32 && local < .94;
 }
 
 function syncInterior() {
   interior.hidden = activeChapter >= 3 || (!loaded && !staticView);
   const inside = showingInterior();
-  const text = (inside ? languageCopy().inside : languageCopy().outside)[activeChapter];
+  const localized = languageCopy();
+  const note = inside ? localized.conceptual : activeChapter === 3 ? localized.variant
+    : activeChapter === 4 ? localized.cad : localized.exterior;
+  const caption = $("#caption-status");
+  if (caption.textContent !== note) caption.textContent = note;
+  const text = (inside ? localized.inside : localized.outside)[activeChapter];
   if (description.textContent !== text) description.textContent = text;
   const pressed = String(inside);
   if (interior.getAttribute("aria-pressed") !== pressed) interior.setAttribute("aria-pressed", pressed);
@@ -563,11 +642,12 @@ function centerView() {
 
 function updateControls() {
   toolBar.hidden = !loaded && !staticView;
-  $("#model-hint").hidden = staticView;
+  const still = staticView || failed.has(modelFile());
+  $("#model-hint").hidden = still;
   $("#model-hint span").textContent = t(view.zoom > 1 ? "Drag to move" : "Drag to rotate");
   $('[data-action="zoom-out"]').disabled = view.zoom <= 1;
   $('[data-action="zoom-in"]').disabled = view.zoom >= 3;
-  $('[data-action="left"]').hidden = $('[data-action="right"]').hidden = staticView;
+  $('[data-action="left"]').hidden = $('[data-action="right"]').hidden = still;
   poster.style.transform = "translate(" + view.x * 50 + "%," + -view.y * 50 + "%) scale(" + view.zoom + ")";
   shell.classList.toggle("magnified", view.zoom > 1);
 }
@@ -581,8 +661,8 @@ function adjustView(action, dx = 0, dy = 0, touch = false) {
     if (!restore) {
       // Frame the actual connection, fascia, actuator, flange or register.
       const exteriorTargets = [
-        [2, -.16, .69], [1.65, 0, -.22], [1.65, .12, -.26],
-        [1.90, -.1, -.62], [2, .57, .51], [2, .05, -.39]
+        [2.5, .67, .98], [2.1, -.15, .31], [2, .25, .48],
+        [2.15, -.12, -.90], [2.3, 1.04, .74], [2.35, .63, -.51]
       ];
       const interiorTargets = [[1.75, .40, -.42], [1.8, -.61, 0], [1.8, .61, 0]];
       const [zoom, x, y] = (showingInterior() ? interiorTargets : exteriorTargets)[activeChapter];
@@ -611,7 +691,7 @@ function adjustView(action, dx = 0, dy = 0, touch = false) {
   }
   // The WebGL view moves on the next animation frame. Only the still image
   // needs a DOM transform during a drag.
-  if (action !== "drag" || staticView) updateControls();
+  if (action !== "drag" || staticView || !poster.hidden) updateControls();
   if (action !== "drag") {
     const degrees = (Math.round(view.yaw * 180 / Math.PI) % 360 + 360) % 360;
     angleStatus.textContent = Math.round(view.zoom * 100) + "% · " + degrees + "°";
