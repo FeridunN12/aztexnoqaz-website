@@ -120,6 +120,10 @@ JavaScript URLs together when changing them.
   unresolved protection code, the corresponding source line is used until
   corrected. Manually check model numbers, units and decimal separators.
   Do not treat a conceptual 3D interior as a service drawing.
+- `data/catalogue-imports.js` formats four damaged imports for the site and
+  the editor, keyed by product ID and the original update timestamp. A later
+  edit takes precedence. Remove the corresponding entry once corrected rows
+  have been republished. Keep regular updates in the product editor.
 - Run `npm test` and verify the site with Pages Functions and an isolated D1
   database. Use the sanitized workbook only in that environment. Check
   share URLs, staff permissions, a multi-item quote, new/edit/delete,

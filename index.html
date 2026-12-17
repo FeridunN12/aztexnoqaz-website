@@ -33,19 +33,20 @@
       }
     </script>
     <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/fonts/plex.css?v=20261217-studio1" />
-    <link rel="stylesheet" href="system.css?v=20261217-studio1" />
+    <link rel="stylesheet" href="assets/fonts/plex.css?v=20261217-studio2" />
+    <link rel="stylesheet" href="system.css?v=20261217-studio2" />
     <link rel="icon" href="assets/industry/flame.webp" />
-    <link rel="stylesheet" href="styles.css?v=20261217-studio1" />
-    <link rel="stylesheet" href="hero-3d.css?v=20261217-studio1" />
+    <link rel="stylesheet" href="styles.css?v=20261217-studio2" />
+    <link rel="stylesheet" href="hero-3d.css?v=20261217-studio2" />
     <script type="importmap">
       {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
     </script>
-    <script defer src="vendor/lucide/icons.js?v=20261217-studio1"></script>
-    <script defer src="i18n.js?v=20261217-studio1"></script>
-    <script defer src="equipment-media.js?v=20261217-studio1"></script>
-    <script defer src="script.js?v=20261217-studio1"></script>
-    <script type="module" src="hero-3d.js?v=20261217-studio1"></script>
+    <script defer src="vendor/lucide/icons.js?v=20261217-studio2"></script>
+    <script defer src="i18n.js?v=20261217-studio2"></script>
+    <script defer src="equipment-media.js?v=20261217-studio2"></script>
+    <script defer src="data/catalogue-imports.js?v=20261217-studio2"></script>
+    <script defer src="script.js?v=20261217-studio2"></script>
+    <script type="module" src="hero-3d.js?v=20261217-studio2"></script>
   </head>
   <body id="top">
     <svg class="logo-filter" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -858,9 +859,12 @@
     </dialog>
 
     <dialog class="product-modal" id="product-modal" aria-labelledby="modal-title">
-      <button class="modal-close" type="button" aria-label="Close product details">
-        <i data-lucide="x"></i>
-      </button>
+      <div class="detail-rail">
+        <span aria-hidden="true"></span>
+        <button class="modal-close" type="button" aria-label="Close product details">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
       <div class="modal-grid">
         <div class="modal-media">
           <button type="button" class="equipment-frame" id="inspect-photo" aria-label="Enlarge photo">

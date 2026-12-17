@@ -24,17 +24,18 @@ function localizedProduct(product, language = i18n?.language) {
   if (!translation) return product;
   const source = product.translations?.[product.sourceLanguage] || product;
   const visible = { ...product, ...translation };
+  globalThis.formatCatalogueImport?.(product, source, visible, language);
   // Older machine translations can contain unresolved protection codes. Never
   // show a guessed measurement. Keep the corresponding original field intact.
   for (const key of localizedEditorFields) {
     const original = source[key] ?? product[key];
     if (Array.isArray(visible[key])) {
-      visible[key] = visible[key].map((text,index) => /ZXQPH/i.test(text) ? original[index] ?? "" : text);
-    } else if (/ZXQPH/i.test(visible[key])) {
+      visible[key] = visible[key].map((text,index) => /ZXQPH|<\/?g(?:\s[^>]*)?>/i.test(text) ? original[index] ?? "" : text);
+    } else if (/ZXQPH|<\/?g(?:\s[^>]*)?>/i.test(visible[key])) {
       const lines = visible[key].split("\n");
       const sourceLines = original.split("\n");
       visible[key] = lines.length === sourceLines.length
-        ? lines.map((line,index) => /ZXQPH/i.test(line) ? sourceLines[index] : line).join("\n")
+        ? lines.map((line,index) => /ZXQPH|<\/?g(?:\s[^>]*)?>/i.test(line) ? sourceLines[index] : line).join("\n")
         : original;
     }
   }
@@ -552,6 +553,7 @@ function renderProductModalContent(product) {
   modalImage.alt = displayProduct.name;
   modalCategory.textContent = `${categoryLabel(product.category)} | ${product.brand}`;
   modalTitle.textContent = displayProduct.name;
+  document.querySelector(".detail-rail span").textContent = displayProduct.name;
   renderDescription(displayProduct.summary);
   const subject = t("Request technical documents") + " — " + displayProduct.name;
   document.querySelector("#product-documents").href =
@@ -1269,7 +1271,7 @@ async function translateEditorDraft(sourceDraft, brand, sourceLanguage) {
     }
     const restored = translatedParts.map((part, i) => {
       const value = restoreEditorTechnicalText(part, protectedValues);
-      return /ZXQPH/i.test(value) ? sourceParts[i] : value;
+      return /ZXQPH|<\/?g(?:\s[^>]*)?>/i.test(value) ? sourceParts[i] : value;
     });
     let index = 0;
     return [language, {

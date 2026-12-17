@@ -439,7 +439,7 @@ async function boot() {
     const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
       import("three"),
       import("three/addons/loaders/GLTFLoader.js"),
-      import("./gallery/product-studio.js?v=20261217-studio1")
+      import("./gallery/product-studio.js?v=20261217-studio2")
     ]);
     THREE = library;
     scene = new THREE.Scene();

@@ -169,7 +169,7 @@ async function translateParts(protectedParts, protectedValues, sourceLanguage, t
 
   return translatedParts.map((part, index) => {
     const value = restoreTechnicalText(part, protectedValues);
-    return /ZXQPH/i.test(value) ? restoreTechnicalText(protectedParts[index], protectedValues) : value;
+    return /ZXQPH|<\/?g(?:\s[^>]*)?>/i.test(value) ? restoreTechnicalText(protectedParts[index], protectedValues) : value;
   });
 }
 

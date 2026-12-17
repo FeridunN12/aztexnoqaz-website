@@ -237,8 +237,8 @@ test("catalogue markup retains cached-script hooks and versions its assets toget
   for (const id of ["product-grid", "hero-product-count", "hero-report-date", "catalog-report-note", "modal-availability", "modal-report-date", "availability-filter"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  const versions = [...`${html}\n${admin}`.matchAll(/(?:styles\.css|system\.css|plex\.css|equipment-media\.js|script\.js|i18n\.js|admin\.(?:css|js)|hero-3d\.(?:css|js)|icons\.js)\?v=([^"\s]+)/g)].map((match) => match[1]);
-  assert.equal(versions.length, 15);
+  const versions = [...`${html}\n${admin}`.matchAll(/(?:styles\.css|system\.css|plex\.css|equipment-media\.js|catalogue-imports\.js|script\.js|i18n\.js|admin\.(?:css|js)|hero-3d\.(?:css|js)|icons\.js)\?v=([^"\s]+)/g)].map((match) => match[1]);
+  assert.equal(versions.length, 16);
   assert.equal(new Set(versions).size, 1);
   assert.notEqual(versions[0], "20260720-platform-v1");
 });
@@ -686,6 +686,28 @@ test("legacy translation codes fall back only on affected values", async () => {
   assert.equal(result.specs.join(" "), "translated RS485");
   assert.equal(result.summary, "description");
   assert.equal(result.tags[0], "A");
+});
+
+test("old meter rows retain decimal commas and never override a later edit", async () => {
+  const script = await readFile(new URL("../data/catalogue-imports.js", import.meta.url), "utf8");
+  const format = runInNewContext(script + "\nformatCatalogueImport");
+  const product = { id: "qaz-saygac", updatedAt: "2026-09-22T07:14:29.204Z", sourceLanguage: "az" };
+  const source = { specs: ["Sayğac tipi: Diafraqmalı qaz sayğacı", "Ölçü: G4", "Qmax: 6 m³/saat",
+    "Qmin: 0", "040 m³/saat", "Ölçmə dəqiqliyi: Class 1.5", "V : 1", "2 dm³", "P max: 0", "5 bar",
+    "İşləmə temperaturu: −25°C … +55°C", "Temperatur kompensasiyası: Daxili bimetal mexanizm vasitəsilə",
+    "Pulse çıxışı: 0", "01 m³/pulse (LF)", "Standart: EN 1359:2017", "MID sertifikat nömrəsi: test"] };
+  for (const lang of ["az","tr","en","ka","ru"]) {
+    const view = {};
+    format(product, source, view, lang);
+    assert.equal(view.specs.length, 12);
+    for (const fragment of ["0,040 m³/", "1,2 dm³", "0,5 bar", "0,01 m³/pulse", "EN 1359:2017"]) {
+      assert.ok(view.specs.some(row => row.includes(fragment)));
+    }
+    const edited = { specs: ["custom"] };
+    format({ ...product, updatedAt: "later" }, source, edited, lang);
+    assert.deepEqual(edited.specs, ["custom"]);
+    assert.equal(source.specs.length, 16);
+  }
 });
 
 test("empty margin detection preserves distant components, alpha, fine lines and off-white detail", async () => {

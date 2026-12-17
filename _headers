@@ -54,3 +54,6 @@
 
 /equipment-media.js
   Cache-Control: no-cache, must-revalidate
+
+/data/catalogue-imports.js
+  Cache-Control: no-cache, must-revalidate
