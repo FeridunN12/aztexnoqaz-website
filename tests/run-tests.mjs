@@ -668,16 +668,16 @@ test("editor shortcuts open once on computers and never on phones or tablets", a
   assert.equal(opened, 4);
 });
 
-test("references preserve all eleven supplied logos and translate every control", async () => {
+test("references preserve all twelve supplied logos and translate every control", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const section = html.slice(html.indexOf('<section class="references-section"'),html.indexOf('<section class="contact-section"'));
   const logos = [...section.matchAll(/src="(assets\/references\/[^\"]+)" alt="([^\"]+)"/g)];
-  assert.equal(logos.length,11);
-  assert.equal(new Set(logos.map(logo=>logo[1])).size,11);
+  assert.equal(logos.length,12);
+  assert.equal(new Set(logos.map(logo=>logo[1])).size,12);
   assert.ok(logos.some(logo=>logo[2]==="Baku Electronics"));
   const links = [...section.matchAll(/<a class="reference-link" href="(https:\/\/[^"]+)" target="_blank" rel="noopener noreferrer">/g)];
-  assert.equal(links.length, 11);
-  assert.equal(new Set(links.map(link => link[1])).size, 11);
+  assert.equal(links.length, 12);
+  assert.equal(new Set(links.map(link => link[1])).size, 12);
   assert.doesNotMatch(section, /references-pause|reference-motion-control/);
   assert.match(section, /id="references-toggle"/);
   const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
