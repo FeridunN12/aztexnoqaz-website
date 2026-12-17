@@ -8,7 +8,7 @@ import {
   toPublicCatalogProduct,
 } from "../functions/_lib/catalog-access.js";
 import { availabilityFor } from "../functions/_lib/inventory.js";
-import { detectImageType } from "../functions/_lib/products.js";
+import { detectImageType, parseProductForm, parseProductDetails } from "../functions/_lib/products.js";
 import { hasPermission } from "../functions/_lib/platform.js";
 import { onRequestGet as getAdminDashboard } from "../functions/api/admin/dashboard.js";
 import { onRequestGet as getAdminInventory } from "../functions/api/admin/inventory.js";
@@ -237,8 +237,8 @@ test("catalogue markup retains cached-script hooks and versions its assets toget
   for (const id of ["product-grid", "hero-product-count", "hero-report-date", "catalog-report-note", "modal-availability", "modal-report-date", "availability-filter"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
-  const versions = [...`${html}\n${admin}`.matchAll(/(?:styles\.css|script\.js|i18n\.js|admin\.(?:css|js)|hero-3d\.(?:css|js)|icons\.js)\?v=([^"\s]+)/g)].map((match) => match[1]);
-  assert.equal(versions.length, 9);
+  const versions = [...`${html}\n${admin}`.matchAll(/(?:styles\.css|system\.css|plex\.css|equipment-media\.js|script\.js|i18n\.js|admin\.(?:css|js)|hero-3d\.(?:css|js)|icons\.js)\?v=([^"\s]+)/g)].map((match) => match[1]);
+  assert.equal(versions.length, 15);
   assert.equal(new Set(versions).size, 1);
   assert.notEqual(versions[0], "20260720-platform-v1");
 });
@@ -285,7 +285,7 @@ test("catalogue image variants exist for the seed and leave uploaded photo URLs 
   assert.equal(imageFor(upload, true), upload);
 });
 
-test("the refinery opens automatically with only an opt-in soundtrack control", async () => {
+test("the refinery opens automatically with opt-in sound and a pause control", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const start = html.indexOf('<section class="hero"');
   const hero = html.slice(start, html.indexOf("</section>", start));
@@ -293,14 +293,15 @@ test("the refinery opens automatically with only an opt-in soundtrack control", 
   assert.equal((hero.match(/<video\b/g) || []).length, 1);
   assert.match(hero, /data-slide="0"/);
   assert.match(hero, /srcset="film\/dusk-compact\.webp"[^>]*>\s*<img class="hero-photo film-poster" src="film\/dusk-wide\.webp"/);
-  assert.match(hero, /<div class="hero-slide">\s*<p class="eyebrow">About AzTexnoQaz/);
+  assert.match(hero, /<div class="hero-slide">\s*<p class="eyebrow"><a href="#about">Azerbaijan · Since 2016/);
   const loop = hero.match(/<video id="refinery-loop"[^>]*><\/video>/)?.[0] || "";
   for (const attr of ["autoplay", "muted", "playsinline", "loop", 'preload="none"', 'aria-hidden="true"', 'tabindex="-1"', "disablepictureinpicture"]) {
     assert.ok(loop.includes(" " + attr), attr);
   }
   assert.doesNotMatch(loop, /\ssrc=|\scontrols/);
   assert.match(hero, /id="sound-toggle"[^>]+aria-controls="refinery-loop" data-score="film\/dusk-score\.m4a" data-muted="true"/);
-  assert.equal((hero.match(/<button\b/g) || []).length, 3);
+  assert.match(hero, /id="film-playback"[^>]+aria-controls="refinery-loop"/);
+  assert.equal((hero.match(/<button\b/g) || []).length, 4);
   assert.doesNotMatch(html, /id="(?:watch-film|motion-toggle|brand-film)"/);
   assert.doesNotMatch(hero, /<audio\b/);
 });
@@ -641,6 +642,63 @@ test("references preserve all eleven supplied logos and translate every control"
     const values=JSON.parse(array);
     assert.equal(values.length,5);
     assert.ok(values.every(value=>value.trim().length>0));
+  }
+});
+
+test("editor specs retain decimal commas and lists keep technical values intact", () => {
+  const product = new FormData();
+  for (const [field, value] of Object.entries({
+    name: "Test meter", category: "metering", brand: "Test", summary: "Test equipment",
+    specs: "Range: 0,040 to 6,0 m³/h\nInterfaces: RS485, RS232", tags: "gas, meter",
+    applications: "Plant A, line 1\nPlant B",
+  })) product.set(field, value);
+  const fields = parseProductForm(product);
+  assert.deepEqual(fields.specs, ["Range: 0,040 to 6,0 m³/h", "Interfaces: RS485, RS232"]);
+  assert.deepEqual(fields.tags, ["gas", "meter"]);
+  assert.deepEqual(parseProductDetails(product, fields.name).applications, ["Plant A, line 1", "Plant B"]);
+});
+
+test("browser and server never replace digits inside technical placeholders", async () => {
+  for (const [path, name, end] of [
+    ["script.js", "Editor", "async function translateEditorDraft"],
+    ["functions/_lib/translate.js", "", "async function translateParts"],
+  ]) {
+    const source = await readFile(new URL("../" + path, import.meta.url), "utf8");
+    const start = "function protect" + name + "TechnicalText";
+    const functions = source.slice(source.indexOf(start), source.indexOf(end));
+    const { protect, restore } = runInNewContext(functions +
+      "\n({protect:protect" + name + "TechnicalText,restore:restore" + name + "TechnicalText})");
+    const data = ["ESKA GAS ERG-H1 RS485 RS232 G16 DN50 PN16 DN65 LCD IP66 IEC 62056-21 10 11 12 13 14 15", "2G 3G 4G 5G + 10 kPa"];
+    const { protectedParts, protectedValues } = protect(data, "ESKA GAS");
+    assert.ok(protectedValues.length > 15);
+    protectedParts.forEach((value,i) => assert.equal(restore(value,protectedValues),data[i]));
+  }
+});
+
+test("legacy translation codes fall back only on affected values", async () => {
+  const s = await readFile(new URL("../script.js", import.meta.url), "utf8");
+  const localized = runInNewContext(s.slice(s.indexOf("function localizedProduct("), s.indexOf("let products =")) +
+    "\nlocalizedProduct", { localizedEditorFields: ["summary","specs","tags"] });
+  const result = localized({ sourceLanguage: "az", translations: {
+    az: { specs: ["a","RS485"], summary: "base", tags: ["A"] },
+    en: { specs: ["translated","ZXQPH11QXZ"], summary: "description", tags: ["ZXQPH14ZZAC"] },
+  }}, "en");
+  assert.equal(result.specs.join(" "), "translated RS485");
+  assert.equal(result.summary, "description");
+  assert.equal(result.tags[0], "A");
+});
+
+test("empty margin detection preserves distant components, alpha, fine lines and off-white detail", async () => {
+  const source = await readFile(new URL("../equipment-media.js", import.meta.url), "utf8");
+  const bounds = runInNewContext(source.slice(source.indexOf("function bounds("),source.indexOf("async function encode("))+";bounds");
+  for (const background of [0,255]) {
+    const data = new Uint8ClampedArray(100*100*4).fill(background);
+    const ctx = { getImageData: () => ({ data }) };
+    assert.equal(bounds(ctx,100,100),null);
+    data.set([1,1,1,255], (20*100+80)*4);
+    data.set([254,255,255,255], (50*100+7)*4);
+    const area = bounds(ctx,100,100);
+    assert.ok(area.x <= 7 && area.y <= 20 && area.x+area.w>80 && area.y+area.h>50);
   }
 });
 

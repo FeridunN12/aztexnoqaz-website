@@ -366,6 +366,7 @@ function renderAt(value) {
     canvas.style.visibility = "";
     setStillAccessibility(false);
     shell.removeAttribute("aria-busy");
+    $("#retry-model").hidden = true;
     localizeControls();
     updateControls();
   }
@@ -419,7 +420,8 @@ function resize() {
   if (!renderer || !camera) return;
   if (canvas.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
   const width = canvas.clientWidth, height = canvas.clientHeight;
-  const limit = Math.sqrt((moving ? 215000 : 1400000) / (width * height));
+  const stillPixels = viewer.closest("dialog") && !navigator.connection?.saveData ? 2000000 : 1400000;
+  const limit = Math.sqrt((moving ? 280000 : stillPixels) / (width * height));
   const ratio = moving && drag?.touch ? 1 : clamp(window.devicePixelRatio || 1, 1.25, 2);
   renderer.setDrawingBufferSize(width, height, Math.min(ratio, limit));
   camera.aspect = width / height;
@@ -437,7 +439,7 @@ async function boot() {
     const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
       import("three"),
       import("three/addons/loaders/GLTFLoader.js"),
-      import("./gallery/product-studio.js?v=20261216-phoneaudio1")
+      import("./gallery/product-studio.js?v=20261217-studio1")
     ]);
     THREE = library;
     scene = new THREE.Scene();
@@ -506,6 +508,8 @@ function showStill() {
   canvas.style.visibility = "hidden";
   setStillAccessibility(true);
   shell.setAttribute("aria-busy", String(!staticView && !failed.has(modelFile())));
+  const retry = $("#retry-model");
+  retry.hidden = !failed.has(modelFile()) || staticView;
   localizeControls();
   updateControls();
 }
@@ -782,12 +786,34 @@ function bindInspection() {
     close.hidden = true;
     scrollMode.hidden = false;
     resize();
-    expand.focus({ preventScroll: true });
+    (inspectionOrigin || expand).focus({ preventScroll: true });
+    inspectionOrigin = null;
   });
 }
 
+// Reuse one WebGL context, including when a product dialog launches inspection.
+let inspectionOrigin;
+document.addEventListener("click", event => {
+  const trigger = event.target.closest("[data-inspect]");
+  if (!trigger || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  inspectionOrigin = trigger;
+  startViewer();
+  chapterButtons[Number(trigger.dataset.inspect)]?.click();
+  expand.click();
+});
+
 function initializeViewer() {
   bindInspection();
+  $("#studio-tone").addEventListener("click", event => {
+    const light = viewer.classList.toggle("light-studio");
+    event.currentTarget.setAttribute("aria-pressed", String(light));
+  });
+  $("#retry-model").addEventListener("click", () => {
+    failed.delete(modelFile());
+    $("#retry-model").hidden = true;
+    invalidate();
+  });
   window.addEventListener("aztexnogaz:languagechange", localizePanel);
   chapterButtons.forEach((button, index) => {
     button.addEventListener("click", () => {

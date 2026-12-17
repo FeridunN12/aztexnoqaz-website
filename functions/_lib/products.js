@@ -57,9 +57,9 @@ function cleanText(value, label, maxLength) {
   return text;
 }
 
-function splitList(value, maxItems, maxItemLength) {
+function splitList(value, maxItems, maxItemLength, commaSeparated = false) {
   const items = String(value || "")
-    .split(/\r?\n|,/)
+    .split(commaSeparated ? /\r?\n|,/ : /\r?\n/)
     .map((item) => item.trim())
     .filter(Boolean);
   if (items.length > maxItems || items.some((item) => item.length > maxItemLength)) {
@@ -80,7 +80,7 @@ export function parseProductForm(formData) {
     category,
     summary: cleanText(formData.get("summary"), "Description", 5000),
     specs: splitList(formData.get("specs"), 20, 1000),
-    tags: splitList(formData.get("tags"), 15, 100),
+    tags: splitList(formData.get("tags"), 15, 100, true),
   };
 }
 
@@ -167,7 +167,7 @@ export function parseTranslationOverrides(formData) {
           name: cleanText(translation.name, "Translated product name", 240),
           summary: cleanText(translation.summary, "Translated description", 5000),
           specs: splitList(Array.isArray(translation.specs) ? translation.specs.join("\n") : translation.specs, 20, 1000),
-          tags: splitList(Array.isArray(translation.tags) ? translation.tags.join("\n") : translation.tags, 15, 100),
+          tags: splitList(Array.isArray(translation.tags) ? translation.tags.join("\n") : translation.tags, 15, 100, true),
         },
       ];
     }),

@@ -32,20 +32,27 @@
         "sameAs": ["https://www.instagram.com/aztexnoqaz/"]
       }
     </script>
-    <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/fonts/plex.css?v=20261217-studio1" />
+    <link rel="stylesheet" href="system.css?v=20261217-studio1" />
     <link rel="icon" href="assets/industry/flame.webp" />
-    <link rel="stylesheet" href="styles.css?v=20261216-phoneaudio1" />
-    <link rel="stylesheet" href="hero-3d.css?v=20261216-phoneaudio1" />
+    <link rel="stylesheet" href="styles.css?v=20261217-studio1" />
+    <link rel="stylesheet" href="hero-3d.css?v=20261217-studio1" />
     <script type="importmap">
       {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
     </script>
-    <script defer src="vendor/lucide/icons.js?v=20261216-phoneaudio1"></script>
-    <script defer src="i18n.js?v=20261216-phoneaudio1"></script>
-    <script defer src="script.js?v=20261216-phoneaudio1"></script>
-    <script type="module" src="hero-3d.js?v=20261216-phoneaudio1"></script>
+    <script defer src="vendor/lucide/icons.js?v=20261217-studio1"></script>
+    <script defer src="i18n.js?v=20261217-studio1"></script>
+    <script defer src="equipment-media.js?v=20261217-studio1"></script>
+    <script defer src="script.js?v=20261217-studio1"></script>
+    <script type="module" src="hero-3d.js?v=20261217-studio1"></script>
   </head>
   <body id="top">
+    <svg class="logo-filter" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+      <filter id="brand-alpha" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -4 0 4 0 0" />
+      </filter>
+    </svg>
     <a class="skip-link" href="#products">Skip to products</a>
 
     <div class="contact-rail" role="group" aria-label="Quick contact">
@@ -155,17 +162,17 @@
         <div class="section-inner">
           <div class="hero-slides" aria-live="polite" aria-atomic="true">
             <div class="hero-slide">
-              <p class="eyebrow">About AzTexnoQaz</p>
-              <h1>Reliable gas equipment partner since 2016</h1>
-              <p class="hero-copy">Gas equipment, meters, regulators, valves, HVAC and industrial supply solutions.</p>
+              <p class="eyebrow"><a href="#about">Azerbaijan · Since 2016</a></p>
+              <h1><span>Industrial gas</span> <span>equipment</span></h1>
+              <p class="hero-copy">We supply gas meters, pressure regulators and valves for industrial and utility projects across Azerbaijan.</p>
               <div class="hero-actions">
-                <a class="primary-button" href="#buy">Request a quotation <i data-lucide="arrow-right"></i></a>
-                <a class="secondary-button" href="#about">About AzTexnoQaz</a>
+                <a class="primary-button" href="#products">Product catalog <i data-lucide="arrow-right"></i></a>
+                <a class="secondary-button" href="#buy">Request a quotation <i data-lucide="arrow-up-right"></i></a>
               </div>
             </div>
             <div class="hero-slide" inert>
               <p class="eyebrow">Industrial equipment</p>
-              <h2 class="equipment-title">Industrial Gas Measurement and Control Solutions</h2>
+              <h2 class="equipment-title">Measurement and control</h2>
               <p class="hero-copy">Gas metering, pressure regulation and control equipment for industrial projects across Azerbaijan.</p>
               <div class="hero-actions">
                 <a class="primary-button" href="#products">View products <i data-lucide="arrow-right"></i></a>
@@ -177,18 +184,25 @@
             </div>
             <div class="hero-slide" inert>
               <p class="eyebrow">Services</p>
-              <h2>Equipment supply with project-level support</h2>
-              <p class="hero-copy">AzTexnoQaz supports contractors, facilities and industrial buyers with product matching, technical selection, quotation, delivery coordination and after-sale communication.</p>
+              <h2>Equipment selection and supply</h2>
+              <p class="hero-copy">From matching the right model to coordinating delivery, our team helps you plan each step of your order.</p>
               <div class="hero-actions">
                 <a class="primary-button" href="#services">Services <i data-lucide="arrow-right"></i></a>
                 <a class="secondary-button" href="#resources">Technical resources</a>
               </div>
             </div>
           </div>
+          <a class="hero-equipment" href="#scroll-sequence" data-inspect="0" aria-haspopup="dialog">
+            <img src="assets/industry/erg-h1-studio.webp" alt="" width="1400" height="1400" fetchpriority="high" />
+            <span class="inspection-label"><i data-lucide="box"></i><span>ESKA ERG-H1<small>View in 3D</small></span><i data-lucide="arrow-up-right"></i></span>
+          </a>
           <div class="hero-controls">
             <button type="button" data-step="-1" aria-label="Previous slide"><i data-lucide="arrow-left"></i></button>
             <button type="button" data-step="1" aria-label="Next slide"><i data-lucide="arrow-right"></i></button>
             <div class="slide-count" aria-hidden="true"><span>01</span><div></div>03</div>
+            <button id="film-playback" type="button" aria-controls="refinery-loop" aria-label="Pause film" title="Pause film" hidden>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause-icon" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="play-icon" d="M6 4v16l13-8z"/></svg>
+            </button>
             <button type="button" id="sound-toggle" aria-label="Unmute film" title="Unmute film" aria-controls="refinery-loop" data-score="film/dusk-score.m4a" data-muted="true" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M11 4.5 5.8 9H2.5v6h3.3l5.2 4.5z" />
@@ -197,7 +211,7 @@
               </svg>
               <span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             </button>
-            <a class="showcase-link" href="#scroll-sequence"><i data-lucide="box"></i>Our Tools<i data-lucide="arrow-down-right"></i></a>
+            <a class="showcase-link" href="#scroll-sequence"><i data-lucide="box"></i>3D gallery<i data-lucide="arrow-down-right"></i></a>
           </div>
         </div>
       </section>
@@ -218,7 +232,7 @@
         <div class="section-inner">
           <div class="section-heading compact-heading">
             <div>
-              <p class="section-kicker">Equipment categories</p>
+              <p class="section-kicker">Categories</p>
               <h2 id="categories-heading">Equipment by application</h2>
             </div>
             <p>Select a category to see the products in it.</p>
@@ -231,8 +245,8 @@
         <div class="section-inner">
           <div class="section-heading">
             <div>
-              <p class="section-kicker">Product catalog</p>
-              <h2>Browse our range</h2>
+              <p class="section-kicker">Products</p>
+              <h2>Product catalog</h2>
             </div>
             <p>
               Compare models and specifications, then add the equipment you need to a quotation request.
@@ -355,9 +369,13 @@
                   <i data-lucide="layers"></i><span>Interior</span>
                 </button>
                 <div class="stage-actions">
+                  <button type="button" id="studio-tone" aria-label="Light background" title="Light background" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+                  </button>
                   <button type="button" id="model-expand" aria-label="Enlarge view" title="Enlarge view" aria-haspopup="dialog"><i data-lucide="maximize-2"></i></button>
                   <button type="button" id="model-close" aria-label="Close" title="Close" hidden><i data-lucide="x"></i></button>
                 </div>
+                <button id="retry-model" type="button" hidden>Try again</button>
                 <p id="viewer-status" role="status"></p>
               </div>
               <div class="model-toolbar" hidden>
@@ -391,7 +409,7 @@
         <div class="section-inner solution-layout">
           <div class="solution-copy">
             <p class="section-kicker">Services</p>
-            <h2>Equipment supply with project-level support</h2>
+            <h2>Equipment selection and supply</h2>
             <p>
               AzTexnoQaz supports contractors, facilities and industrial buyers with product matching,
               technical selection, quotation, delivery coordination and after-sale communication.
@@ -442,7 +460,7 @@
         <div class="section-inner resources-layout">
           <div>
             <p class="section-kicker">Technical resources</p>
-            <h2 id="resources-heading">Selection starts with the operating requirement</h2>
+            <h2 id="resources-heading">Technical support</h2>
             <p>Send the model, flow range, pressure, connection, communication requirement or an existing equipment photo. Technical details are reviewed before a quotation is confirmed.</p>
           </div>
           <div class="resource-actions">
@@ -456,11 +474,15 @@
       <section class="about-section" id="about">
         <div class="section-inner about-layout">
           <figure class="about-image">
+            <img class="about-scene" loading="lazy" src="assets/industry/technical.webp" alt="" />
+            <a class="profile-link" target="_blank" rel="noopener" href="assets/about-aztexnogaz.jpeg">
             <img
               id="about-language-image" loading="lazy"
               src="assets/about-aztexnogaz.jpeg"
-              alt="AzTexnoQaz engineer and brand information"
+              alt=""
             />
+              About AzTexnoQaz <i data-lucide="arrow-up-right"></i>
+            </a>
           </figure>
           <div class="about-copy">
             <p class="section-kicker">About AzTexnoQaz</p>
@@ -566,7 +588,7 @@
         <div class="section-inner buy-layout">
           <div class="buy-copy">
             <p class="section-kicker">How to buy</p>
-            <h2>Send the product name and get a confirmed quote</h2>
+            <h2>Request a quotation</h2>
             <p>
               Select a product, share your required quantity or project details, and the AzTexnoQaz
               team will confirm availability, compatible specifications and pricing.
@@ -830,22 +852,25 @@
       </div>
     </footer>
 
+    <dialog class="photo-view" aria-label="Product photo">
+      <button class="photo-close" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+      <button class="photo-zoom" type="button" aria-label="Zoom in" aria-pressed="false"><img alt="" /></button>
+    </dialog>
+
     <dialog class="product-modal" id="product-modal" aria-labelledby="modal-title">
       <button class="modal-close" type="button" aria-label="Close product details">
         <i data-lucide="x"></i>
       </button>
       <div class="modal-grid">
-        <img id="modal-image" alt="" />
+        <div class="modal-media">
+          <button type="button" class="equipment-frame" id="inspect-photo" aria-label="Enlarge photo">
+            <img id="modal-image" alt="" /><i data-lucide="maximize-2"></i>
+          </button>
+          <button type="button" class="model-link" id="matching-model" aria-haspopup="dialog" hidden></button>
+        </div>
         <div class="modal-copy">
           <p id="modal-category" class="section-kicker"></p>
           <h3 id="modal-title"></h3>
-          <p id="modal-description"></p>
-          <dl class="modal-product-meta">
-            <div><dt>Model</dt><dd id="modal-model">Not specified</dd></div>
-            <div data-inventory-only hidden><dt>Availability</dt><dd id="modal-availability"></dd></div>
-            <div data-inventory-only hidden><dt>Stock report</dt><dd id="modal-report-date">Not available</dd></div>
-          </dl>
-          <ul id="modal-specs"></ul>
           <div class="modal-actions">
             <button class="primary-button" id="modal-quote" type="button">
               <i data-lucide="file-text"></i>
@@ -860,6 +885,17 @@
               Share
             </button>
           </div>
+          <div id="modal-description"></div>
+          <dl class="modal-product-meta">
+            <div><dt>Model</dt><dd id="modal-model">Not specified</dd></div>
+            <div data-inventory-only hidden><dt>Availability</dt><dd id="modal-availability"></dd></div>
+            <div data-inventory-only hidden><dt>Stock report</dt><dd id="modal-report-date">Not available</dd></div>
+          </dl>
+          <h4 class="spec-title">Specifications</h4>
+          <ul id="modal-specs"></ul>
+          <div id="modal-applications"></div>
+          <a id="product-documents" href="mailto:aztexnogaz@gmail.com"><i data-lucide="file-cog"></i>Request technical documents<i data-lucide="arrow-up-right"></i></a>
+          <nav id="related-products" aria-label="Related products"></nav>
         </div>
       </div>
     </dialog>
@@ -929,7 +965,8 @@
         </header>
 
         <div class="editor-form-layout">
-          <label class="image-drop-zone" id="image-drop-zone" for="editor-image">
+          <div class="photo-editor">
+          <label class="image-drop-zone equipment-frame" id="image-drop-zone" for="editor-image">
             <input id="editor-image" name="image" type="file" accept="image/*" />
             <img id="editor-image-preview" alt="" hidden />
             <span class="image-drop-prompt" id="image-drop-prompt">
@@ -938,6 +975,19 @@
               <small>JPG, PNG or WebP, optimized automatically</small>
             </span>
           </label>
+            <div id="photo-controls" hidden>
+              <label><input id="trim-margin" type="checkbox" checked /> <span>Remove empty borders</span></label>
+              <label><span>Photo position</span>
+                <select id="photo-position">
+                  <option value="center">Center</option>
+                  <option value="start">Top or left</option>
+                  <option value="end">Bottom or right</option>
+                </select>
+              </label>
+              <p id="photo-quality" role="status"></p>
+            </div>
+            <div class="card-sample" inert></div>
+          </div>
 
           <div class="editor-fields">
             <div class="editor-language-tabs" id="editor-language-tabs" role="tablist" aria-label="Product translation language">

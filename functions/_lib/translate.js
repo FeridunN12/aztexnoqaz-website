@@ -125,41 +125,28 @@ async function requestMyMemoryTranslation(text, sourceLanguage, targetLanguage) 
 }
 
 function protectTechnicalText(parts, brand) {
+  // One pass over source text. A short number like "10" must never be
+  // substituted into a protection token that was inserted earlier.
   const protectedValues = [];
-  const candidates = new Set([String(brand || "").trim()]);
-
-  parts.forEach((part) => {
-    String(part)
-      .match(/\b(?:[A-Z]{2,}[A-Z0-9./+_-]*|[A-Za-z]*\d[A-Za-z0-9./+_-]*)\b/g)
-      ?.forEach((value) => candidates.add(value));
+  const tokens = /\b(?:[A-Z]{2,}[A-Z0-9./+_-]*|[A-Za-z]*\d[A-Za-z0-9./+_-]*)\b/g;
+  const brandName = String(brand || "").trim();
+  function protect(value) {
+    if (value.length < 2) return value;
+    let index = protectedValues.indexOf(value);
+    if (index < 0) index = protectedValues.push(value) - 1;
+    return "ZXQPH" + index + "QXZ";
+  }
+  const protectedParts = parts.map(part => {
+    const segments = brandName.length >= 2 ? String(part).split(brandName) : [String(part)];
+    const text = segments.map(segment => segment.replace(tokens, protect));
+    return text.length > 1 ? text.join(protect(brandName)) : text[0];
   });
-
-  const orderedCandidates = [...candidates]
-    .filter((value) => value.length >= 2)
-    .sort((left, right) => right.length - left.length);
-  const protectedParts = parts.map((part) => {
-    let text = String(part);
-    orderedCandidates.forEach((value) => {
-      if (!text.includes(value)) return;
-      let index = protectedValues.indexOf(value);
-      if (index < 0) {
-        index = protectedValues.length;
-        protectedValues.push(value);
-      }
-      text = text.split(value).join(`ZXQPH${index}QXZ`);
-    });
-    return text;
-  });
-
   return { protectedParts, protectedValues };
 }
 
 function restoreTechnicalText(text, protectedValues) {
-  let restored = String(text).trim();
-  protectedValues.forEach((value, index) => {
-    restored = restored.replace(new RegExp(`ZXQPH${index}QXZ`, "gi"), value);
-  });
-  return restored;
+  return String(text).trim().replace(/ZXQPH\s*(\d+)\s*QXZ/gi,
+    (match, index) => protectedValues[Number(index)] ?? match);
 }
 
 async function translateParts(protectedParts, protectedValues, sourceLanguage, targetLanguage, initialResult = null) {
@@ -180,7 +167,10 @@ async function translateParts(protectedParts, protectedValues, sourceLanguage, t
     );
   }
 
-  return translatedParts.map((part) => restoreTechnicalText(part, protectedValues));
+  return translatedParts.map((part, index) => {
+    const value = restoreTechnicalText(part, protectedValues);
+    return /ZXQPH/i.test(value) ? restoreTechnicalText(protectedParts[index], protectedValues) : value;
+  });
 }
 
 function productFromParts(parts, specCount, tagCount) {

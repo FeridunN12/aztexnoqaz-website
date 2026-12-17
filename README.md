@@ -86,10 +86,46 @@ only. Use `?frame=0` to load the gallery directly. The public source notes in
 `3d-evidence-ledger.md` distinguish the conceptual interiors, exterior studies
 and manufacturer STEP reference.
 
-Manrope and Noto Sans Georgian are served from `assets/fonts/`. The local
+IBM Plex Sans, IBM Plex Mono and Noto Sans Georgian are served from `assets/fonts/plex.css`. The previous Manrope URLs remain available for cached pages. The local
 Lucide subset in `vendor/lucide/` contains the icons used in both interfaces.
 Keep the accompanying licenses. Bump the versioned public and staff CSS and
 JavaScript URLs together when changing them.
+
+## Presentation and publishing
+
+- `system.css` supplies the shared colour palette, type families, motion, keyboard
+  focus, spacing and media frame. Use the same version suffix on both HTML
+  entry points, their first-party assets and the studio import in `hero-3d.js`.
+  Use a new filename if replacing a cached image under `assets/`.
+- The home regulator is an offline transparent WebP render of the existing
+  ERG-H1 GLB under cool and warm light panels. The refinery loop, compact
+  source selection, sound and reduced-motion poster remain independent.
+  Model links open the existing viewer. A light or dark backdrop changes
+  presentation only. Do not associate a model with a product based on brand alone.
+- `equipment-media.js` shares image sizing and error handling between the staff
+  workspace, product editor and public site. The preview uses the same File
+  that is submitted to D1. Replacing a photo gives it a new media key.
+  The editor can disable removal of empty edges. Only transparent pixels or
+  solid white border pixels can be removed. Non-centred positioning uses
+  transparent padding. Avoid cropping technical parts to fill a frame.
+- Product images use contain. The technical support scene and application
+  index are editorial images and use their own responsive focal points.
+  Retain product photographs and review any low-resolution warning before
+  publishing. Existing uploaded artwork is never destructively reprocessed.
+- Enter one specification or application per line. Commas within a measurement
+  remain part of that line. Separate tags with commas. Blank lines, bullet
+  lists and short bold headings are supported in descriptions as plain text.
+  Cards limit summary length. Product views retain the complete description.
+- Check every translation tab. If a historical translation contains an
+  unresolved protection code, the corresponding source line is used until
+  corrected. Manually check model numbers, units and decimal separators.
+  Do not treat a conceptual 3D interior as a service drawing.
+- Run `npm test` and verify the site with Pages Functions and an isolated D1
+  database. Use the sanitized workbook only in that environment. Check
+  share URLs, staff permissions, a multi-item quote, new/edit/delete,
+  portrait, landscape, alpha and missing images, both model backgrounds,
+  touch and keyboard control, slow downloads and static mode in all languages.
+  Production checks should be read-only unless actual business writes are intended.
 
 ## Local Setup
 

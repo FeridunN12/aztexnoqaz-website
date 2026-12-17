@@ -1,0 +1,66 @@
+/* Generated using AppDeploy UI skill */
+/* Shared public, editor and operations foundations. */
+:root {
+  --night: #07171e;
+  --steel: #142a33;
+  --ink: #0e222b;
+  --muted: #4a606a;
+  --blue: #006d72;
+  --blue-dark: #005155;
+  --cyan: #54eddc;
+  --line: #cdd8da;
+  --paper: #eff3f3;
+  --paper-dark: #e2eaea;
+  --yellow: #e5a331;
+  --font: "IBM Plex Sans Variable", "Noto Sans Georgian Variable", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "Noto Sans Georgian Variable", monospace;
+  --radius: 2px;
+  --shadow: 0 16px 48px #071e3826;
+  --ease: cubic-bezier(.2,.72,.2,1);
+  --nav-height: 82px;
+  --rail: max(5.55vw, (100% - 1500px)/2);
+  --space: clamp(68px, 7.3vw, 130px);
+}
+@media (max-width: 760px) {
+  :root { --rail: 5.2vw; --nav-height: 66px; --space: 54px; }
+}
+:where(button,a,input,select,textarea) { touch-action: manipulation; }
+:where(button, a) { -webkit-tap-highlight-color: transparent; }
+:where(input,textarea,select) { accent-color: var(--blue); }
+:where(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline: 3px solid #008791; outline-offset: 3px; box-shadow: 0 0 0 3px white;
+}
+:where(h1,h2,h3,h4,p,dt,dd,li,td,th,button,a,strong) { overflow-wrap: anywhere; }
+::selection { color: var(--night); background: #99f5ec; }
+@keyframes enter { from { opacity: 0; transform: translateY(9px); } }
+@keyframes arrival { from { opacity: .35; transform: translateY(14px); } }
+@keyframes scan { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+/* A square well has the same coordinate system as the upload preview. The
+   original image, including diagrams and print, always fits within its bounds. */
+.equipment-frame {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  aspect-ratio: 1; width: 100%; min-width: 0; background-color: var(--paper); overflow: hidden;
+}
+.equipment-frame > img, .equipment-photo {
+  display: block; width: 100%; height: 100%; object-fit: contain; object-position: center;
+}
+.equipment-frame > img { position: absolute; inset: 0; }
+.equipment-frame > img[data-format="wide"] { padding-block: 4%; }
+.equipment-frame > img[data-format="tall"] { padding-inline: 4%; }
+.equipment-frame > img[data-format="small"] { max-width: var(--photo-limit); max-height: var(--photo-limit); margin: auto; }
+.equipment-frame:has(.missing-photo) { background: var(--paper); }
+.missing-photo { opacity: 0; }
+.equipment-frame:has(.missing-photo)::after {
+  content: attr(data-fallback); position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center; text-align: center;
+  font: 500 14px/1.5 var(--font); padding: 85px 10% 0; color: var(--muted);
+  background: url(assets/industry/flame.webp) center calc(50% - 12px)/36px auto no-repeat;
+}
+@media (forced-colors: active) {
+  button, [role=button] { border: 1px solid ButtonText; }
+  [aria-pressed=true], button.active { outline: 2px solid Highlight; }
+}

@@ -19,9 +19,26 @@ function categoryLabel(category) {
   return t(categoryTranslationKeys[category] || category);
 }
 
-function localizedProduct(product) {
-  const translation = product.translations?.[i18n?.language];
-  return translation ? { ...product, ...translation } : product;
+function localizedProduct(product, language = i18n?.language) {
+  const translation = product.translations?.[language];
+  if (!translation) return product;
+  const source = product.translations?.[product.sourceLanguage] || product;
+  const visible = { ...product, ...translation };
+  // Older machine translations can contain unresolved protection codes. Never
+  // show a guessed measurement. Keep the corresponding original field intact.
+  for (const key of localizedEditorFields) {
+    const original = source[key] ?? product[key];
+    if (Array.isArray(visible[key])) {
+      visible[key] = visible[key].map((text,index) => /ZXQPH/i.test(text) ? original[index] ?? "" : text);
+    } else if (/ZXQPH/i.test(visible[key])) {
+      const lines = visible[key].split("\n");
+      const sourceLines = original.split("\n");
+      visible[key] = lines.length === sourceLines.length
+        ? lines.map((line,index) => /ZXQPH/i.test(line) ? sourceLines[index] : line).join("\n")
+        : original;
+    }
+  }
+  return visible;
 }
 
 let products = [];
@@ -69,7 +86,12 @@ const navLinks = document.querySelector("#main-menu");
 const headerLanguagePicker = document.querySelector("#language-picker");
 const railControls = document.querySelector(".rail-controls");
 const mobileHeader = window.matchMedia("(max-width: 700px)");
+function searchHint() {
+  searchInput.placeholder = t(mobileHeader.matches ? "Search the catalog" : "Search name, model, SKU, code or brand");
+}
+window.addEventListener("aztexnogaz:languagechange", searchHint);
 function placeResponsiveControls() {
+  searchHint();
   if (mobileHeader.matches) navToggle.before(headerLanguagePicker);
   else railControls.append(headerLanguagePicker);
   const viewToggle = document.querySelector(".catalog-view-toggle");
@@ -245,11 +267,6 @@ function productImage(url, thumbnail = false) {
 
 function productCard(product) {
   const displayProduct = localizedProduct(product);
-  const tagMarkup = (displayProduct.tags || []).slice(0, 3).map((tag) => `<span>${escapeHtml(tag)}</span>`).join("");
-  const availability = product.availability || { status: "unavailable", quantity: null };
-  const report = availability.reportMonth && availability.reportYear
-    ? localizedReportDate({ month: availability.reportMonth, year: availability.reportYear })
-    : t("Not available");
   const canEditProducts = editorSession
     && ["administrator", "product_editor"].includes(editorSession.platformRole || "administrator");
   const editorActions = canEditProducts
@@ -267,34 +284,41 @@ function productCard(product) {
   return `
     <article class="product-card" data-id="${escapeHtml(product.id)}">
       ${editorActions}
-      <button class="product-image-button" type="button" data-detail="${escapeHtml(product.id)}" aria-label="${escapeHtml(t("View details for {name}", { name: displayProduct.name }))}">
-        <img src="${escapeHtml(productImage(product.image, true))}" alt="${escapeHtml(displayProduct.name)}" loading="lazy" decoding="async" />
+      <button class="product-image-button equipment-frame" type="button" data-detail="${escapeHtml(product.id)}" aria-label="${escapeHtml(t("View details for {name}", { name: displayProduct.name }))}">
+        <img src="${escapeHtml(productImage(product.image, true) || "")}" data-original="${escapeHtml(product.image || "")}" alt="${escapeHtml(displayProduct.name)}" loading="lazy" decoding="async" />
       </button>
-      <div class="product-body">
-        <div class="product-meta">
-          <span>${escapeHtml(categoryLabel(product.category))}</span>
-          <span>${escapeHtml(product.brand)}</span>
-        </div>
-        <h3>${escapeHtml(displayProduct.name)}</h3>
-        ${product.model ? `<p class="product-model"><span>${escapeHtml(t("Model"))}</span><strong>${escapeHtml(product.model)}</strong></p>` : ""}
-        <p>${escapeHtml(displayProduct.summary)}</p>
+      ${productBody(product, displayProduct)}
+      <div class="product-actions">
+        <button class="details-button" type="button" data-detail="${escapeHtml(product.id)}">
+          ${escapeHtml(t("View details"))} <i data-lucide="arrow-up-right"></i>
+        </button>
+        <button class="quote-button" type="button" data-quote="${escapeHtml(product.id)}">
+          ${escapeHtml(t("Request quote"))} <i data-lucide="plus"></i>
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function productBody(product, displayProduct) {
+  const availability = product.availability || { status: "unavailable", quantity: null };
+  const report = availability.reportMonth && availability.reportYear
+    ? localizedReportDate({ month: availability.reportMonth, year: availability.reportYear })
+    : t("Not available");
+  return `
+    <div class="product-body">
+      <div class="product-meta">
+        <span>${escapeHtml(categoryLabel(product.category))}</span>
+        <span>${escapeHtml(product.brand)}</span>
+      </div>
+      <h3><button type="button" data-detail="${escapeHtml(product.id)}">${escapeHtml(displayProduct.name)}</button></h3>
+      ${product.model ? `<p class="product-model"><span>${escapeHtml(t("Model"))}</span><strong>${escapeHtml(product.model)}</strong></p>` : ""}
+      <p class="product-summary">${escapeHtml(displayProduct.summary)}</p>
         <div class="product-stock-row" data-inventory-only ${canViewInventory() ? "" : "hidden"}>
           <span class="availability-badge ${escapeHtml(availability.status)}"><i data-lucide="${availability.status === "in_stock" ? "circle-check" : availability.status === "out_of_stock" ? "circle-x" : "circle-help"}"></i>${escapeHtml(availabilityLabel(availability.status, availability.quantity))}</span>
           <span class="product-report-date" title="${escapeHtml(t("Latest inventory report"))}"><i data-lucide="calendar-days"></i>${escapeHtml(report)}</span>
         </div>
-        <div class="product-tags">${tagMarkup}</div>
-        <div class="product-actions">
-          <button class="quote-button" type="button" data-quote="${escapeHtml(product.id)}">
-            <i data-lucide="file-text"></i>
-            ${escapeHtml(t("Request quote"))}
-          </button>
-          <button class="details-button" type="button" data-detail="${escapeHtml(product.id)}" aria-label="${escapeHtml(t("View details"))}">
-            <i data-lucide="eye"></i>
-          </button>
-        </div>
-      </div>
-    </article>
-  `;
+    </div>`;
 }
 
 function getVisibleProducts() {
@@ -336,9 +360,20 @@ function renderProducts() {
   });
   const displayed = showAll.hidden ? visibleProducts : visibleProducts.slice(0, previewSize);
   grid.setAttribute("aria-busy", "false");
+  document.querySelectorAll("[data-category-jump]").forEach(node => {
+    node.setAttribute("aria-pressed", String(node.dataset.categoryJump === activeFilter));
+  });
   grid.innerHTML = displayed.length
     ? displayed.map(productCard).join("")
     : `<p class="catalog-error">${escapeHtml(t("No matching products"))}</p>`;
+  if (!displayed.length && filtered) {
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "secondary-button";
+    reset.textContent = t("Clear filters");
+    reset.addEventListener("click", () => { resetFilters(); searchInput.focus(); });
+    grid.querySelector(".catalog-error").append(reset);
+  }
   count.textContent = t(visibleProducts.length === 1 ? "{count} product" : "{count} products", {
     count: visibleProducts.length,
   });
@@ -385,19 +420,15 @@ function renderCategories() {
     accessories: "Components, filters and spare parts",
     cabinets: "Integrated gas cabinet solutions",
   };
-  const symbols = {
-    metering: "gauge", regulators: "settings-2", conversion: "arrow-left-right",
-    valves: "valve", hvac: "air-vent", modems: "radio",
-    accessories: "wrench", cabinets: "panels-top-left",
-  };
+  const categoryOrder = Object.keys(descriptions);
   const grouped = products.reduce((map, product) => {
     if (!map.has(product.category)) map.set(product.category, []);
     map.get(product.category).push(product);
     return map;
   }, new Map());
-  categoryGrid.innerHTML = [...grouped.entries()].map(([category, items]) => `
+  categoryGrid.innerHTML = [...grouped.entries()].sort(([a],[b]) => categoryOrder.indexOf(a) - categoryOrder.indexOf(b)).map(([category, items], order) => `
     <button class="category-card" type="button" data-category-jump="${escapeHtml(category)}">
-      <i data-lucide="${symbols[category] || "boxes"}"></i>
+      <span class="category-index" aria-hidden="true">${String(order + 1).padStart(2, "0")}</span>
       <span>
         <small>${escapeHtml(t(items.length === 1 ? "{count} product" : "{count} products", { count: items.length }))}</small>
         <strong>${escapeHtml(categoryLabel(category))}</strong>
@@ -421,6 +452,9 @@ function renderCategories() {
       document.querySelector("#products").focus({ preventScroll: true });
       document.querySelector("#products").scrollIntoView({ block: "start" });
     });
+  });
+  categoryGrid.querySelectorAll("[data-category-jump]").forEach(node => {
+    node.setAttribute("aria-pressed", String(node.dataset.categoryJump === activeFilter));
   });
   refreshIcons();
 }
@@ -447,20 +481,111 @@ function requestProductQuote(productId) {
   quoteForm.scrollIntoView({ block: "start" });
 }
 
+// Match explicit model references, never infer compatibility from a brand.
+function syncModelLink(product) {
+  const button = document.querySelector("#matching-model");
+  const reference = [product.brand, product.model, product.name, ...(product.specs || [])].join(" ");
+  const matchers = [/\bERG[- ]?H1\b/i, /\bMACBAT\s*5\b/i, /\bEK[- ]?280\b/i,
+    /\bESKA\s+EGV\b/i, /\bBALLOMAX\s+DN\s?65\b/i, /\bAG4TC\b/i];
+  const index = matchers.findIndex(pattern => pattern.test(reference));
+  button.hidden = index < 0;
+  if (index < 0) return;
+  const chapter = document.querySelector(`button[data-chapter="${index}"]`);
+  button.dataset.inspect = String(index);
+  button.innerHTML = `<i data-lucide="box"></i>${escapeHtml(chapter.querySelector(".chapter-name").textContent)}
+    <span>${escapeHtml(t("View in 3D"))}</span><i data-lucide="arrow-up-right"></i>`;
+}
+document.querySelector("#related-products").addEventListener("click", event => {
+  const link = event.target.closest("[data-related]");
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openProductModal(link.dataset.related);
+});
+const photoView = document.querySelector(".photo-view");
+const photoZoom = photoView.querySelector(".photo-zoom");
+document.querySelector("#inspect-photo").addEventListener("click", () => {
+  const img = photoZoom.querySelector("img");
+  img.src = modalImage.src;
+  img.alt = modalImage.alt;
+  photoZoom.setAttribute("aria-pressed", "false");
+  photoZoom.setAttribute("aria-label", t("Zoom in"));
+  photoView.showModal();
+});
+photoZoom.addEventListener("click", event => {
+  const zoom = photoZoom.getAttribute("aria-pressed") !== "true";
+  const x = event.detail ? event.clientX / innerWidth : .5;
+  const y = event.detail ? event.clientY / innerHeight : .5;
+  photoZoom.setAttribute("aria-pressed", String(zoom));
+  photoZoom.setAttribute("aria-label", t(zoom ? "Zoom out" : "Zoom in"));
+  photoView.scrollLeft = zoom ? photoView.clientWidth * x : 0;
+  photoView.scrollTop = zoom ? photoView.clientHeight * y : 0;
+});
+photoView.querySelector(".photo-close").addEventListener("click", () => photoView.close());
+// Text-only markup for editor paragraphs, bullet lists and technical headings.
+function renderDescription(text) {
+  const block = document.createDocumentFragment();
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^[•–-]\s/.test(line)) {
+      if (block.lastElementChild?.tagName !== "UL") block.append(document.createElement("ul"));
+      const item = document.createElement("li");
+      item.textContent = line.slice(1).trim();
+      block.lastElementChild.append(item);
+      continue;
+    }
+    const heading = /^\*\*[^*]+\*\*$/.test(line) ||
+      (line.length < 82 && /\p{Lu}{3}/u.test(line) && !/\p{Ll}/u.test(line));
+    const element = document.createElement(heading ? "h4" : "p");
+    element.textContent = line.replace(/^\*\*(.+)\*\*$/, "$1");
+    block.append(element);
+  }
+  modalDescription.replaceChildren(block);
+}
+
 function renderProductModalContent(product) {
   const displayProduct = localizedProduct(product);
   const availability = product.availability || { status: "unavailable", quantity: null };
-  modalImage.src = productImage(product.image);
+  modalImage.classList.remove("missing-photo");
+  document.querySelector("#inspect-photo").disabled = false;
+  modalImage.src = productImage(product.image) || "";
   modalImage.alt = displayProduct.name;
   modalCategory.textContent = `${categoryLabel(product.category)} | ${product.brand}`;
   modalTitle.textContent = displayProduct.name;
-  modalDescription.textContent = displayProduct.summary;
+  renderDescription(displayProduct.summary);
+  const subject = t("Request technical documents") + " — " + displayProduct.name;
+  document.querySelector("#product-documents").href =
+    `mailto:${salesEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(productUrl(product).href)}`;
   modalModel.textContent = product.model || product.sku || t("Not specified");
   modalAvailability.innerHTML = `<span class="availability-badge ${escapeHtml(availability.status)}">${escapeHtml(availabilityLabel(availability.status, availability.quantity))}</span>`;
   modalReportDate.textContent = availability.reportMonth && availability.reportYear
     ? localizedReportDate({ month: availability.reportMonth, year: availability.reportYear })
     : t("Not available");
-  modalSpecs.innerHTML = (displayProduct.specs || []).map((spec) => `<li>${escapeHtml(spec)}</li>`).join("");
+  modalModel.parentElement.hidden = !product.model && !product.sku;
+  modalSpecs.innerHTML = (displayProduct.specs || []).flatMap(spec => spec.split(/\s{5,}/))
+    .filter(spec => spec.trim()).map(spec => {
+      const match = spec.match(/^([^:]{1,70})\s*:\s+(.+)$/);
+      return match
+        ? `<li><span>${escapeHtml(match[1])}</span><strong>${escapeHtml(match[2])}</strong></li>`
+        : `<li>${escapeHtml(spec)}</li>`;
+    }).join("");
+  modalSpecs.previousElementSibling.hidden = !modalSpecs.childElementCount;
+  modalSpecs.hidden = !modalSpecs.childElementCount;
+  const applications = product.applications || [];
+  const tags = displayProduct.tags || [];
+  document.querySelector("#modal-applications").innerHTML = [
+    applications.length ? `<h4>${t("Applications")}</h4><p>${applications.map(escapeHtml).join(" · ")}</p>` : "",
+    tags.length ? `<p class="product-tags">${tags.map(escapeHtml).join(" / ")}</p>` : ""
+  ].join("");
+  const related = products.filter(other => other.category === product.category && other.id !== product.id
+    && other.publicationStatus !== "draft").slice(0, 3);
+  const relatedNav = document.querySelector("#related-products");
+  relatedNav.hidden = !related.length;
+  relatedNav.innerHTML = `<h4>${t("Related products")}</h4>` + related.map(item =>
+    `<a href="${escapeHtml(productUrl(item).href)}" data-related="${escapeHtml(item.id)}">
+      <span class="equipment-frame"><img src="${escapeHtml(productImage(item.image,true))}" alt="" loading="lazy" /></span>
+      ${escapeHtml(localizedProduct(item).name)}<i data-lucide="arrow-up-right"></i></a>`).join("");
+  syncModelLink(product);
   modalWhatsapp.href = `${whatsappBase}?text=${encodeURIComponent(
     t("Hello AzTexnoQaz, I want to request a quote for {name}.", { name: displayProduct.name }),
   )}`;
@@ -541,13 +666,16 @@ function openProductModal(productId, { syncUrl = true } = {}) {
   activeModalProduct = product;
   renderProductModalContent(product);
   document.body.classList.add("modal-open");
-  modal.showModal();
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+  modalClose.focus({ preventScroll: true });
   if (syncUrl) window.history.pushState({ product: product.slug || product.id }, "", productUrl(product));
   refreshIcons();
 }
 
 function closeModal({ syncUrl = true } = {}) {
   activeModalProduct = null;
+  if (photoView.open) photoView.close();
   if (modal.open) {
     modal.close();
   }
@@ -857,28 +985,72 @@ async function signOutEditor() {
   }
 }
 
+const trimMargin = document.querySelector("#trim-margin");
+const photoPosition = document.querySelector("#photo-position");
+const photoControls = document.querySelector("#photo-controls");
+const photoQuality = document.querySelector("#photo-quality");
+const cardSample = document.querySelector(".card-sample");
+let preparedPhoto;
 function clearImagePreview() {
   if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+  preparedPhoto = null;
   previewObjectUrl = null;
   droppedImageFile = null;
   editorImage.value = "";
   imageDropZone.classList.remove("has-preview");
-  imageDropZone.style.removeProperty("--preview-image");
-  editorImagePreview.src = "";
+  editorImagePreview.removeAttribute("src");
+  editorImagePreview.classList.remove("missing-photo");
   editorImagePreview.hidden = true;
   imageDropPrompt.hidden = false;
+  photoControls.hidden = true;
+  photoQuality.textContent = "";
+  photoPosition.value = "center";
+  trimMargin.checked = true;
 }
 
-function showImagePreview(fileOrUrl) {
-  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl = typeof fileOrUrl === "string" ? null : URL.createObjectURL(fileOrUrl);
-  const source = typeof fileOrUrl === "string" ? fileOrUrl : previewObjectUrl;
-  editorImagePreview.src = source;
-  imageDropZone.style.setProperty("--preview-image", `url("${source.replace(/["\\]/g, "\\$&")}")`);
-  imageDropZone.classList.add("has-preview");
-  editorImagePreview.hidden = false;
-  imageDropPrompt.hidden = true;
+async function showImagePreview(fileOrUrl) {
+  const isNew = typeof fileOrUrl !== "string";
+  photoControls.hidden = !isNew;
+  photoQuality.textContent = isNew ? t("Optimizing product photo...") : "";
+  const pending = preparedPhoto = isNew ? optimizeProductImage(fileOrUrl) : null;
+  try {
+    const file = pending && await pending;
+    if (pending !== preparedPhoto) return;
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = isNew ? URL.createObjectURL(file) : null;
+    editorImagePreview.src = previewObjectUrl || fileOrUrl;
+    imageDropZone.classList.add("has-preview");
+    editorImagePreview.hidden = false;
+    imageDropPrompt.hidden = true;
+    if (isNew) {
+      await editorImagePreview.decode();
+      if (pending !== preparedPhoto) return;
+      const { naturalWidth: w, naturalHeight: h } = editorImagePreview;
+      photoQuality.textContent = [w + " × " + h, Math.ceil(file.size / 1024) + " KB",
+        Math.max(w, h) < 640 ? t("Use a larger photo for sharper detail.") : ""].filter(Boolean).join(" · ");
+    }
+  } catch (error) {
+    if (pending !== preparedPhoto) return;
+    editorImagePreview.hidden = true;
+    imageDropPrompt.hidden = false;
+    imageDropZone.classList.remove("has-preview");
+    photoQuality.textContent = error.message;
+  }
 }
+function refreshPhoto() {
+  const file = droppedImageFile || editorImage.files[0];
+  if (file) showImagePreview(file);
+}
+trimMargin.addEventListener("change", refreshPhoto);
+photoPosition.addEventListener("change", refreshPhoto);
+function previewCard() {
+  const fields = productEditorForm.elements;
+  const draft = readEditorTranslationDraft();
+  const product = { ...draft, id: "preview", category: fields.category.value,
+    model: fields.model.value, brand: fields.brand.value, name: draft.name || t("Product name") };
+  cardSample.innerHTML = productBody(product, product);
+}
+productEditorForm.addEventListener("input", previewCard);
 
 const availabilityOrder = {
   in_stock: 0,
@@ -960,6 +1132,7 @@ function loadEditorTranslationDraft(language) {
   productEditorForm.querySelector('[name="specs"]').value = draft.specs.join("\n");
   productEditorForm.querySelector('[name="tags"]').value = draft.tags.join(", ");
   activeEditorLanguage = language;
+  previewCard();
   editorLanguageButtons.forEach((button) => {
     const isActive = button.dataset.editorLanguage === language;
     button.setAttribute("aria-selected", String(isActive));
@@ -1057,38 +1230,28 @@ async function requestBrowserTranslation(text, sourceLanguage, targetLanguage) {
 }
 
 function protectEditorTechnicalText(parts, brand) {
+  // One pass over source text. A short number like "10" must never be
+  // substituted into a protection token that was inserted earlier.
   const protectedValues = [];
-  const candidates = new Set([String(brand || "").trim()]);
-  parts.forEach((part) => {
-    String(part)
-      .match(/\b(?:[A-Z]{2,}[A-Z0-9./+_-]*|[A-Za-z]*\d[A-Za-z0-9./+_-]*)\b/g)
-      ?.forEach((value) => candidates.add(value));
-  });
-  const protectedParts = parts.map((part) => {
-    let text = String(part);
-    [...candidates]
-      .filter((value) => value.length >= 2)
-      .sort((left, right) => right.length - left.length)
-      .forEach((value) => {
-        if (!text.includes(value)) return;
-        let index = protectedValues.indexOf(value);
-        if (index < 0) {
-          index = protectedValues.length;
-          protectedValues.push(value);
-        }
-        text = text.split(value).join(`ZXQPH${index}QXZ`);
-      });
-    return text;
+  const tokens = /\b(?:[A-Z]{2,}[A-Z0-9./+_-]*|[A-Za-z]*\d[A-Za-z0-9./+_-]*)\b/g;
+  const brandName = String(brand || "").trim();
+  function protect(value) {
+    if (value.length < 2) return value;
+    let index = protectedValues.indexOf(value);
+    if (index < 0) index = protectedValues.push(value) - 1;
+    return "ZXQPH" + index + "QXZ";
+  }
+  const protectedParts = parts.map(part => {
+    const segments = brandName.length >= 2 ? String(part).split(brandName) : [String(part)];
+    const text = segments.map(segment => segment.replace(tokens, protect));
+    return text.length > 1 ? text.join(protect(brandName)) : text[0];
   });
   return { protectedParts, protectedValues };
 }
 
 function restoreEditorTechnicalText(text, protectedValues) {
-  let restored = String(text).trim();
-  protectedValues.forEach((value, index) => {
-    restored = restored.replace(new RegExp(`ZXQPH${index}QXZ`, "gi"), value);
-  });
-  return restored;
+  return String(text).trim().replace(/ZXQPH\s*(\d+)\s*QXZ/gi,
+    (match, index) => protectedValues[Number(index)] ?? match);
 }
 
 async function translateEditorDraft(sourceDraft, brand, sourceLanguage) {
@@ -1104,7 +1267,10 @@ async function translateEditorDraft(sourceDraft, brand, sourceLanguage) {
         ? part
         : await requestBrowserTranslation(part, translationSourceLanguage, language));
     }
-    const restored = translatedParts.map((part) => restoreEditorTechnicalText(part, protectedValues));
+    const restored = translatedParts.map((part, i) => {
+      const value = restoreEditorTechnicalText(part, protectedValues);
+      return /ZXQPH/i.test(value) ? sourceParts[i] : value;
+    });
     let index = 0;
     return [language, {
       name: restored[index++],
@@ -1228,56 +1394,11 @@ async function optimizeProductImage(file) {
   } catch {
     throw new Error(t("The selected file is not a valid product photo."));
   }
-  let size = 1200;
-  let quality = 0.86;
-
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const context = canvas.getContext("2d");
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-    context.fillStyle = "#e8f0f8";
-    context.fillRect(0, 0, size, size);
-
-    const backgroundScale = Math.max((size + 80) / decoded.width, (size + 80) / decoded.height);
-    const backgroundWidth = Math.round(decoded.width * backgroundScale);
-    const backgroundHeight = Math.round(decoded.height * backgroundScale);
-    context.save();
-    context.filter = `blur(${Math.round(size * 0.025)}px) brightness(0.82) saturate(0.88)`;
-    context.drawImage(
-      decoded.source,
-      Math.round((size - backgroundWidth) / 2),
-      Math.round((size - backgroundHeight) / 2),
-      backgroundWidth,
-      backgroundHeight,
-    );
-    context.restore();
-    context.fillStyle = "rgba(255, 255, 255, 0.18)";
-    context.fillRect(0, 0, size, size);
-
-    const availableSize = size;
-    const scale = Math.min(availableSize / decoded.width, availableSize / decoded.height);
-    const width = Math.max(1, Math.round(decoded.width * scale));
-    const height = Math.max(1, Math.round(decoded.height * scale));
-    const x = Math.round((size - width) / 2);
-    const y = Math.round((size - height) / 2);
-    context.drawImage(decoded.source, x, y, width, height);
-
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-    if (blob && blob.size <= 900_000) {
-      decoded.close();
-      return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "product"}.jpg`, {
-        type: "image/jpeg",
-      });
-    }
-    quality = Math.max(0.56, quality - 0.07);
-    if (attempt >= 3) size = Math.max(900, Math.round(size * 0.9));
+  try {
+    return await EquipmentMedia.encode(decoded, file, trimMargin.checked, photoPosition.value);
+  } finally {
+    decoded.close();
   }
-
-  decoded.close();
-  throw new Error(t("This photo could not be optimized. Choose a smaller image."));
 }
 
 function overrideDateTimeLocal(value) {
@@ -1321,7 +1442,7 @@ function openProductEditor(productId = null) {
     productLanguages.map((language) => [
       language,
       editingProduct?.translations?.[language]
-        ? normalizeTranslationDraft(editingProduct.translations[language])
+        ? normalizeTranslationDraft(localizedProduct(editingProduct, language))
         : emptyTranslationDraft(),
     ]),
   );
@@ -1385,10 +1506,13 @@ async function saveProduct(event) {
   const formData = new FormData(productEditorForm);
   storeEditorTranslationDraft();
   const selectedImage = droppedImageFile || editorImage.files[0];
+  const photoAtSubmit = preparedPhoto;
   if (selectedImage) {
     setFormMessage(productEditorMessage, t("Optimizing product photo..."));
     try {
-      formData.set("image", await optimizeProductImage(selectedImage));
+      const file = await (photoAtSubmit || optimizeProductImage(selectedImage));
+      if (photoAtSubmit !== preparedPhoto) throw new Error(t("Try again"));
+      formData.set("image", file);
     } catch (error) {
       setFormMessage(productEditorMessage, error.message, true);
       return;
@@ -1408,6 +1532,10 @@ async function saveProduct(event) {
   formData.set("summary", sourceDraft.summary);
   formData.set("specs", sourceDraft.specs.join("\n"));
   formData.set("tags", sourceDraft.tags.join(", "));
+  if (photoAtSubmit !== preparedPhoto) {
+    setFormMessage(productEditorMessage, t("Try again"), true);
+    return;
+  }
   formData.set("sourceLanguage", editorSourceLanguage);
   formData.set("requestId", crypto.randomUUID());
   formData.set("translationOverrides", JSON.stringify(
@@ -1434,7 +1562,9 @@ async function saveProduct(event) {
     if (existingIndex >= 0) products.splice(existingIndex, 1, body.product);
     else products.push(body.product);
     catalogMetadata.productCount = products.filter((product) => product.publicationStatus !== "draft").length;
-    const message = t(editingProduct ? "Product changes are live." : "New product is live.");
+    const message = body.product.publicationStatus === "draft"
+      ? t("Draft saved.")
+      : t(editingProduct ? "Product changes are live." : "New product is live.");
     closeProductEditor();
     populateBrandFilter();
     renderCategories();
@@ -1897,15 +2027,32 @@ function initializeRefineryFilm(hero, compact) {
   const preferStill = () => reduced.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType);
   const webm = loop.canPlayType('video/webm; codecs="av01.0.08M.08"');
   const formats = nativeSound ? ["mp4", "webm"] : webm ? ["webm", "mp4"] : ["mp4"];
+  const playback = hero.querySelector("#film-playback");
+  let paused = false;
+  function labelPlayback() {
+    if (!playback) return;
+    playback.dataset.paused = String(paused);
+    playback.title = t(paused ? "Play film" : "Pause film");
+    playback.setAttribute("aria-label", playback.title);
+  }
+  playback?.addEventListener("click", () => {
+    paused = !paused;
+    sync();
+  });
+  window.addEventListener("aztexnogaz:languagechange", labelPlayback);
   let formatIndex = 0;
   let visible = !("IntersectionObserver" in window);
   let failed = false;
 
   function sync() {
     const active = !poster.hidden && visible && !document.hidden && !preferStill() && !failed;
-    loop.autoplay = active;
-    setSoundActive(active && loop.classList.contains("ready"));
-    if (!active) {
+    if (playback) {
+      playback.hidden = !active;
+      labelPlayback();
+    }
+    loop.autoplay = active && !paused;
+    setSoundActive(loop.autoplay && loop.classList.contains("ready"));
+    if (!loop.autoplay) {
       loop.pause();
       return;
     }
@@ -2102,6 +2249,7 @@ productEditorModal.querySelectorAll(".editor-dialog-close").forEach((button) => 
   button.addEventListener("click", closeProductEditor);
 });
 productEditorModal.addEventListener("close", () => {
+  clearImagePreview();
   document.body.classList.remove("modal-open");
 });
 
@@ -2110,6 +2258,10 @@ editorImage.addEventListener("change", () => {
   const [file] = editorImage.files;
   editorImage.required = !editingProduct;
   if (file) showImagePreview(file);
+  else {
+    clearImagePreview();
+    if (editingProduct) showImagePreview(editingProduct.image);
+  }
 });
 
 ["dragenter", "dragover"].forEach((eventName) => {
@@ -2189,6 +2341,29 @@ function handleUrlState() {
 }
 
 window.addEventListener("popstate", handleUrlState);
+// Restoring a public page from history bypasses normal HTTP revalidation.
+window.addEventListener("pageshow", async event => {
+  if (!event.persisted || productEditorModal.open) return;
+  if (editorSession) {
+    // Revalidate the secure session and roles before displaying any staff data.
+    location.reload();
+    return;
+  }
+  try {
+    await reloadCatalog();
+    renderQuoteItems();
+    if (activeModalProduct && modal.open) {
+      const current = products.find(item => item.id === activeModalProduct.id);
+      if (current) {
+        activeModalProduct = current;
+        renderProductModalContent(current);
+        refreshIcons();
+      } else closeModal({ syncUrl: false });
+    }
+  } catch {
+    // An offline history return keeps the already rendered catalogue usable.
+  }
+});
 
 // A direct link can land before the cards above it have a height. Remember
 // the requested section until the first catalogue render, unless the visitor
@@ -2217,7 +2392,12 @@ async function initializeSite() {
   } catch (error) {
     grid.setAttribute("aria-busy", "false");
     count.textContent = t("Catalog unavailable");
+    const retry = document.createElement("button");
+    retry.className = "secondary-button";
+    retry.textContent = t("Try again");
+    retry.onclick = () => { grid.replaceChildren(); grid.setAttribute("aria-busy","true"); initializeSite(); };
     grid.innerHTML = `<p class="catalog-error">${escapeHtml(error.message)}</p>`;
+    grid.firstElementChild.append(retry);
     refreshIcons();
     alignSection();
     return;

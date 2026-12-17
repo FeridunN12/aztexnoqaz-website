@@ -17,6 +17,33 @@
 
   // Active values are ordered as Azerbaijani, English, Turkish, Russian, Georgian.
   const rows = {
+    "Draft saved.": ["Qaralama saxlanıldı.","Draft saved.","Taslak kaydedildi.","Черновик сохранён.","მონახაზი შენახულია."],
+    "Light background": ["Açıq fon","Light background","Açık arka plan","Светлый фон","ღია ფონი"],
+    "Azerbaijan · Since 2016": ["Azərbaycan · 2016-cı ildən","Azerbaijan · Since 2016","Azerbaycan · 2016’dan beri","Азербайджан · С 2016 года","აზერბაიჯანი · 2016 წლიდან"],
+    "Industrial gas": ["Sənaye qaz","Industrial gas","Endüstriyel gaz","Промышленное газовое","სამრეწველო გაზის"],
+    "equipment": ["avadanlıqları","equipment","ekipmanları","оборудование","მოწყობილობები"],
+    "We supply gas meters, pressure regulators and valves for industrial and utility projects across Azerbaijan.": ["Azərbaycanda sənaye və kommunal layihələr üçün qaz sayğacları, təzyiq tənzimləyiciləri və klapanlar təchiz edirik.","We supply gas meters, pressure regulators and valves for industrial and utility projects across Azerbaijan.","Azerbaycan genelinde sanayi ve altyapı projelerine gaz sayaçları, basınç regülatörleri ve vanalar sağlıyoruz.","Поставляем газовые счётчики, регуляторы давления и клапаны для промышленных и коммунальных проектов по всему Азербайджану.","აზერბაიჯანის სამრეწველო და კომუნალური პროექტებს ვამარაგებთ გაზის მრიცხველებით, წნევის რეგულატორებითა და სარქველებით."],
+    "Measurement and control": ["Ölçmə və idarəetmə","Measurement and control","Ölçüm ve kontrol","Измерение и управление","გაზომვა და მართვა"],
+    "Equipment selection and supply": ["Avadanlıq seçimi və təchizatı","Equipment selection and supply","Ekipman seçimi ve tedariği","Подбор и поставка оборудования","აღჭურვილობის შერჩევა და მიწოდება"],
+    "From matching the right model to coordinating delivery, our team helps you plan each step of your order.": ["Komandamız uyğun modelin seçimindən çatdırılmanın təşkilinə qədər sifarişin hər mərhələsində sizə kömək edir.","From matching the right model to coordinating delivery, our team helps you plan each step of your order.","Doğru modelin seçiminden teslimata kadar siparişinizin her aşamasını birlikte planlıyoruz.","Поможем спланировать каждый этап заказа от подбора модели до организации доставки.","ჩვენი გუნდი დაგეხმარებათ შეკვეთის ყველა ეტაპზე, მოდელის შერჩევიდან მიწოდების ორგანიზებამდე."],
+    "Technical support": ["Texniki dəstək","Technical support","Teknik destek","Техническая поддержка","ტექნიკური მხარდაჭერა"],
+    "3D gallery": ["3D qalereya","3D gallery","3D galeri","3D-галерея","3D გალერეა"],
+    "View in 3D": ["3D-də bax","View in 3D","3D görüntüle","Смотреть в 3D","ნახვა 3D-ში"],
+    "Pause film": ["Videonu dayandır","Pause film","Videoyu duraklat","Приостановить видео","ვიდეოს შეჩერება"],
+    "Play film": ["Videonu başlat","Play film","Videoyu oynat","Включить видео","ვიდეოს გაშვება"],
+    "Enlarge photo": ["Şəkli böyüt","Enlarge photo","Fotoğrafı büyüt","Увеличить фото","ფოტოს გადიდება"],
+    "Product photo": ["Məhsul şəkli","Product photo","Ürün fotoğrafı","Фото товара","პროდუქტის ფოტო"],
+    "Photo unavailable": ["Şəkil yoxdur","Photo unavailable","Fotoğraf yok","Фото недоступно","ფოტო მიუწვდომელია"],
+    "Related products": ["Oxşar məhsullar","Related products","İlgili ürünler","Похожие товары","მსგავსი პროდუქტები"],
+    "Applications": ["Tətbiq sahələri","Applications","Uygulamalar","Применение","გამოყენება"],
+    "Remove empty borders": ["Boş kənarları sil","Remove empty borders","Boş kenarları kaldır","Убрать пустые поля","ცარიელი კიდეების მოცილება"],
+    "Photo position": ["Şəklin mövqeyi","Photo position","Fotoğraf konumu","Положение фото","ფოტოს მდებარეობა"],
+    "Center": ["Mərkəz","Center","Orta","По центру","ცენტრში"],
+    "Top or left": ["Yuxarı və ya sola","Top or left","Üst veya sol","Вверху или слева","ზემოთ ან მარცხნივ"],
+    "Bottom or right": ["Aşağı və ya sağa","Bottom or right","Alt veya sağ","Внизу или справа","ქვემოთ ან მარჯვნივ"],
+    "Use a larger photo for sharper detail.": ["Daha aydın görüntü üçün böyük şəkil seçin.","Use a larger photo for sharper detail.","Ayrıntılar için daha büyük bir fotoğraf seçin.","Для чёткости выберите фото большего размера.","უკეთესი ხარისხისთვის აირჩიეთ უფრო დიდი ფოტო."],
+    "Try again": ["Yenidən cəhd et","Try again","Tekrar dene","Попробовать ещё раз","სცადეთ ხელახლა"],
+    "Search the catalog": ["Kataloqda axtar","Search the catalog","Katalogda ara","Поиск по каталогу","კატალოგში ძებნა"],
     "Industrial equipment": ["Sənaye avadanlıqları", "Industrial equipment", "Endüstriyel ekipman", "Промышленное оборудование", "სამრეწველო აღჭურვილობა"],
     "Interior": ["Daxili görünüş", "Interior", "İç görünüm", "Внутренний вид", "შიდა ხედი"],
     "Our Tools": ["Avadanlıqlarımız", "Our Tools", "Ekipmanlarımız", "Наши инструменты", "ჩვენი ხელსაწყოები"],
@@ -372,7 +399,11 @@
     document.querySelector('meta[name="description"]')?.setAttribute("content", translate("_pageDescription"));
 
     const aboutImage = document.querySelector("#about-language-image");
-    if (aboutImage) aboutImage.src = aboutImages[language.id] || aboutImages.az;
+    if (aboutImage) {
+      aboutImage.src = aboutImages[language.id] || aboutImages.az;
+      const link = aboutImage.closest("a");
+      if (link) link.href = aboutImage.src;
+    }
 
     textRecords.forEach(({ node, key, leading, trailing }) => {
       node.data = `${leading}${translate(key)}${trailing}`;
