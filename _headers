@@ -57,3 +57,9 @@
 
 /data/catalogue-imports.js
   Cache-Control: no-cache, must-revalidate
+
+/gallery/assemblies.js
+  Cache-Control: no-cache, must-revalidate
+
+/gallery/partitions.js
+  Cache-Control: no-cache, must-revalidate

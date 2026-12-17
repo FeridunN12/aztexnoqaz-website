@@ -282,7 +282,7 @@ export function createStudio(renderer, scene) {
         surfaceDetail(material, texture, metal ? .038 : .025, metal ? .28 : 0);
       });
     },
-    style(root) {
+    style(root, includeFascia = true) {
       root.traverse(object => {
         if (!object.isMesh) return;
         const name = object.userData.name || object.name;
@@ -291,7 +291,7 @@ export function createStudio(renderer, scene) {
         if (!library.has(finish)) library.set(finish, finishMaterial(finish, texture));
         object.material = library.get(finish);
       });
-      printFascias(root, graphics);
+      if (includeFascia) printFascias(root, graphics);
     },
     render: compositor.render,
     dispose() {

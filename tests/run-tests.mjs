@@ -300,6 +300,7 @@ test("the refinery opens automatically with opt-in sound and a pause control", a
   }
   assert.doesNotMatch(loop, /\ssrc=|\scontrols/);
   assert.match(hero, /id="sound-toggle"[^>]+aria-controls="refinery-loop" data-score="film\/dusk-score\.m4a" data-muted="true"/);
+  assert.doesNotMatch(hero, /hero-equipment|erg-h1-studio|data-inspect=/);
   assert.match(hero, /id="film-playback"[^>]+aria-controls="refinery-loop"/);
   assert.equal((hero.match(/<button\b/g) || []).length, 4);
   assert.doesNotMatch(html, /id="(?:watch-film|motion-toggle|brand-film)"/);
@@ -371,7 +372,7 @@ async function readGalleryModel(file, name) {
   return manifest;
 }
 
-test("Our Tools pairs each film exterior with its own artwork, stills and optional interior", async () => {
+test("the gallery keeps every original film exterior, study and artwork, with six matching open views", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
   const triangles = [91496, 71274, 45380, 37426, 95180, 34978];
@@ -406,12 +407,12 @@ test("Our Tools pairs each film exterior with its own artwork, stills and option
     assert.ok(mapped.every(part => part.attributes.TEXCOORD_0 !== undefined));
     assert.equal(gltf.images?.length || 0, plates[index]);
     assert.ok((gltf.images || []).every(img => img.mimeType === "image/png" && img.bufferView !== undefined));
-    if (model.mode !== "exterior") {
+    if (index < movingParts.length) {
       const study = await readGalleryModel(model.file + "-interior", model.key);
       assert.ok(study.nodes.some(node => node.name === movingParts[index]), model.title);
     }
-    const variants = ["chapter", "thumb"];
-    if (model.mode !== "exterior") variants.push("interior");
+    const variants = ["chapter", "thumb", "opening"];
+    if (index < movingParts.length) variants.push("interior");
     for (const variant of variants) {
       const path = `../assets/3d/gallery/${variant}-${index + 1}.webp`;
       const bytes = await readFile(new URL(path, import.meta.url));
@@ -429,7 +430,7 @@ test("Our Tools pairs each film exterior with its own artwork, stills and option
   assert.ok(studio.includes("styleExterior(root)"));
 });
 
-test("interior controls stay confined to the three documented conceptual studies", async () => {
+test("all six products have an interior interval and return to the exterior at the boundary", async () => {
   const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
   const code = viewer.slice(viewer.indexOf("function showingInterior()"), viewer.indexOf("function syncInterior()"));
   const list = viewer.slice(viewer.indexOf("const chapters ="), viewer.indexOf("const copy ="));
@@ -442,9 +443,64 @@ test("interior controls stay confined to the three documented conceptual studies
     }`);
   for (let index = 0; index < 6; index++) {
     assert.equal(inside(index, 0), false);
-    assert.equal(inside(index, 0.61), index < 3);
-    assert.equal(inside(index, 0.99), false);
+    assert.equal(inside(index, 0.61), true);
+    assert.equal(inside(index, 1), false);
   }
+});
+
+test("articulation boundaries match complete indexed triangles in each film mesh", async () => {
+  const { partitions } = await import("../gallery/partitions.js");
+  const viewer = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
+  const assembly = await readFile(new URL("../gallery/assemblies.js", import.meta.url), "utf8");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const version = html.match(/hero-3d\.js\?v=([^"]+)/)[1];
+  assert.ok(viewer.includes("gallery/assemblies.js?v=" + version));
+  assert.ok(assembly.includes("partitions.js?v=" + version));
+  const models = runInNewContext(viewer.slice(viewer.indexOf("const chapters ="), viewer.indexOf("const copy =")) + "chapters");
+  for (const {file,key} of models) {
+    const data = await readGalleryModel(file,key);
+    const sizes = new Map(data.meshes[0].primitives.map(p =>
+      [data.materials[p.material].name, data.accessors[p.indices].count]));
+    const map = partitions[file];
+    for (const [material,plan] of Object.entries(map)) {
+      assert.ok(sizes.has(material));
+      if (typeof plan === "string") continue;
+      let end = 0;
+      for (const [a,b] of plan) {
+        assert.ok(a>=end && b>a && a%3===0 && b%3===0 && b<=sizes.get(material), file + " " + material);
+        end = b;
+      }
+    }
+    for (const name of sizes.keys()) {
+      if (name.startsWith("Plate_")) assert.ok(["door","hood","bonnet"].includes(map[name]));
+    }
+  }
+});
+
+test("reversing a partly open assembly keeps its pose and never swaps the loaded product", async () => {
+  const code = await readFile(new URL("../hero-3d.js", import.meta.url), "utf8");
+  const body = code.slice(code.indexOf("function animateChapter("),code.indexOf("function updateScene()"));
+  const helpers = code.slice(code.indexOf("const clamp ="),code.indexOf("let THREE,"));
+  const aperture = code.slice(code.indexOf("function aperture("),code.indexOf("async function prepareMechanism("));
+  const models = code.slice(code.indexOf("const chapters ="),code.indexOf("const copy ="));
+  let now=100;
+  const rig = {parts:{door:{}},fraction:0,setOpen(value){this.current=value;}};
+  const holder = {uuid:"same", userData:{rig}};
+  const run = runInNewContext(helpers + aperture + models + "let lastFrame=0;" + body + "animateChapter", {
+    performance:{now:()=>now}, view:{yaw:0,pitch:0}, shell:{getAttribute:()=>"",setAttribute(){}},
+    stage:{dataset:{}}, $:()=>({hidden:true}), status:{textContent:""}, needsResize:false,
+    previewMovement(){}, frameModel:object=>assert.equal(object,holder)
+  });
+  const frame = progress => {now+=55;run(holder,1,progress);return rig.fraction;};
+  for(let i=0;i<15;i++)frame(.61);
+  const mid=rig.fraction;
+  assert.ok(mid>.3 && mid<.7);
+  const reverse=frame(0);
+  assert.ok(reverse<mid && reverse>mid-.06);
+  for(let i=0;i<36;i++)frame(.61);
+  assert.equal(rig.current,1);
+  for(let i=0;i<36;i++)frame(0);
+  assert.equal(rig.current,0);
 });
 
 test("one-finger rotation stops for pinches and cancelled touches, then resumes without a jump", async () => {

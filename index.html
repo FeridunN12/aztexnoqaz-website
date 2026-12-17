@@ -33,20 +33,20 @@
       }
     </script>
     <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/fonts/plex.css?v=20261217-studio2" />
-    <link rel="stylesheet" href="system.css?v=20261217-studio2" />
+    <link rel="stylesheet" href="assets/fonts/plex.css?v=20261217-motion1" />
+    <link rel="stylesheet" href="system.css?v=20261217-motion1" />
     <link rel="icon" href="assets/industry/flame.webp" />
-    <link rel="stylesheet" href="styles.css?v=20261217-studio2" />
-    <link rel="stylesheet" href="hero-3d.css?v=20261217-studio2" />
+    <link rel="stylesheet" href="styles.css?v=20261217-motion1" />
+    <link rel="stylesheet" href="hero-3d.css?v=20261217-motion1" />
     <script type="importmap">
       {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
     </script>
-    <script defer src="vendor/lucide/icons.js?v=20261217-studio2"></script>
-    <script defer src="i18n.js?v=20261217-studio2"></script>
-    <script defer src="equipment-media.js?v=20261217-studio2"></script>
-    <script defer src="data/catalogue-imports.js?v=20261217-studio2"></script>
-    <script defer src="script.js?v=20261217-studio2"></script>
-    <script type="module" src="hero-3d.js?v=20261217-studio2"></script>
+    <script defer src="vendor/lucide/icons.js?v=20261217-motion1"></script>
+    <script defer src="i18n.js?v=20261217-motion1"></script>
+    <script defer src="equipment-media.js?v=20261217-motion1"></script>
+    <script defer src="data/catalogue-imports.js?v=20261217-motion1"></script>
+    <script defer src="script.js?v=20261217-motion1"></script>
+    <script type="module" src="hero-3d.js?v=20261217-motion1"></script>
   </head>
   <body id="top">
     <svg class="logo-filter" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -193,10 +193,6 @@
               </div>
             </div>
           </div>
-          <a class="hero-equipment" href="#scroll-sequence" data-inspect="0" aria-haspopup="dialog">
-            <img src="assets/industry/erg-h1-studio.webp" alt="" width="1400" height="1400" fetchpriority="high" />
-            <span class="inspection-label"><i data-lucide="box"></i><span>ESKA ERG-H1<small>View in 3D</small></span><i data-lucide="arrow-up-right"></i></span>
-          </a>
           <div class="hero-controls">
             <button type="button" data-step="-1" aria-label="Previous slide"><i data-lucide="arrow-left"></i></button>
             <button type="button" data-step="1" aria-label="Next slide"><i data-lucide="arrow-right"></i></button>
@@ -366,8 +362,8 @@
                 </div>
                 <span id="model-description" hidden></span>
                 <span id="model-keys" hidden></span>
-                <button type="button" id="model-interior" aria-pressed="false" aria-label="Interior" title="Interior" hidden>
-                  <i data-lucide="layers"></i><span>Interior</span>
+                <button type="button" id="model-interior" aria-pressed="false" aria-label="Open model" title="Open model" hidden>
+                  <i data-lucide="layers"></i><span>Open model</span>
                 </button>
                 <div class="stage-actions">
                   <button type="button" id="studio-tone" aria-label="Light background" title="Light background" aria-pressed="false">

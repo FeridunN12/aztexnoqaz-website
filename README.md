@@ -58,13 +58,19 @@ matching WebP under `assets/catalogue/` for each seed JPEG or PNG. Also provide
 a full-size WebP alongside each PNG. Uploaded `/media/` URLs pass through
 unchanged. Run `npm test` to check the image variants.
 
-The Our Tools link opens Featured equipment. Its six independent exterior GLBs
-in `assets/3d/gallery/` use the film geometry, material palette and printed
-graphics. The three `-interior` files retain the conceptual assemblies and
-animation hooks from the original study. The combined source GLB is retained
-for reproducibility. The gallery loads Three.js and `gallery/product-studio.js` near
-`#scroll-sequence`, then fetches each view on first use. A matching still
-covers loading and remains available if a particular request fails.
+The Our Tools link opens Featured equipment. All six original GLBs retain
+the film geometry and printed artwork. The viewer keeps the exterior in the
+same scene while opening, closing and reversing. The first three studies
+supply selected internal parts on demand. The other three interiors use
+illustrative geometry. All internal views are conceptual.
+
+The material ranges in `gallery/partitions.js` refer to the current indexed
+triangles in the film GLBs. They split complete connected components into
+rigid assemblies without copying the original vertex buffers. Recalculate
+those ranges and check the pivots if the film geometry is ever re-exported.
+`gallery/assemblies.js` articulates the supplied exterior, hinges and sections.
+Keep its imports versioned alongside `gallery/product-studio.js`. Run the tests
+and inspect intermediate frames in both directions on desktop and phone.
 See [the production export](https://github.com/FeridunN12/aztexnoqaz-website/blob/studio/refinery-production/production/GALLERY.md)
 for geometry and texture generation.
 
@@ -81,8 +87,8 @@ When changing the models or lighting, refresh `chapter-*.webp` and
 `thumb-*.webp` from the transparent canvas at progress `index / 6` (zero-based).
 Use the first twelve hex digits of each thumbnail's SHA-256 digest as its
 `data-thumb` query version in `index.html`. The test suite checks the URLs.
-Render `interior-*.webp` at `(index + 0.61) / 6` for the first three products
-only. Use `?frame=0` to load the gallery directly. The public source notes in
+Render `opening-*.webp` at `(index + 0.61) / 6` for all six products
+after animation and buffer resizing settle. Keep the original interior files for cached pages. Use `?frame=0` to load the gallery directly. The public source notes in
 `3d-evidence-ledger.md` distinguish the conceptual interiors, exterior studies
 and manufacturer STEP reference.
 
@@ -97,11 +103,10 @@ JavaScript URLs together when changing them.
   focus, spacing and media frame. Use the same version suffix on both HTML
   entry points, their first-party assets and the studio import in `hero-3d.js`.
   Use a new filename if replacing a cached image under `assets/`.
-- The home regulator is an offline transparent WebP render of the existing
-  ERG-H1 GLB under cool and warm light panels. The refinery loop, compact
-  source selection, sound and reduced-motion poster remain independent.
-  Model links open the existing viewer. A light or dark backdrop changes
-  presentation only. Do not associate a model with a product based on brand alone.
+- The homepage keeps the unblurred refinery video with its compact source,
+  sound, pause button and reduced-motion poster. Keep equipment overlays off
+  the film. The gallery link and product inspection buttons lead to the
+  interactive equipment. Only associate exact model matches with products.
 - `equipment-media.js` shares image sizing and error handling between the staff
   workspace, product editor and public site. The preview uses the same File
   that is submitted to D1. Replacing a photo gives it a new media key.

@@ -15,9 +15,9 @@ const chapters = [
   { file: "erg-h1", key: "ESKA_ERG_H1", title: "ESKA ERG-H1", mode: "section", angle: .47, pitch: .21 },
   { file: "macbat-5", key: "PLUM_MACBAT_5", title: "PLUM MacBAT 5", mode: "lid", angle: -.33, pitch: .13 },
   { file: "ek280", key: "HONEYWELL_ELSTER_EK280", title: "Elster EK280", mode: "case", angle: .31, pitch: .14 },
-  { file: "egv", key: "ESKA_EGV", title: "ESKA EGV", mode: "exterior", angle: -.63, pitch: .23 },
-  { file: "ballomax-dn65", key: "BROEN_BALLOMAX_REFERENCE", title: "BROEN Ballomax · DN65", mode: "exterior", angle: -.47, pitch: .23 },
-  { file: "ag4tc", key: "NATEK_AG4TC_CATALOG_REFERENCE", title: "NATEK AG4TC", mode: "exterior", angle: .26, pitch: .18 }
+  { file: "egv", key: "ESKA_EGV", title: "ESKA EGV", mode: "lift", angle: -.63, pitch: .23 },
+  { file: "ballomax-dn65", key: "BROEN_BALLOMAX_REFERENCE", title: "BROEN Ballomax · DN65", mode: "cutaway", angle: -.47, pitch: .23 },
+  { file: "ag4tc", key: "NATEK_AG4TC_CATALOG_REFERENCE", title: "NATEK AG4TC", mode: "section", angle: .26, pitch: .18 }
 ];
 
 const copy = {
@@ -30,7 +30,7 @@ const copy = {
       "İki flanşlı gövdə və uzun qara dəstək.",
       "Yuxarıda iki latun birləşmə, ön tərəfdə qara və qırmızı barabanlı sayğac pəncərəsi."
     ],
-    inside: ["Şərti kəsikdə yay və ştok görünür.", "Şərti daxili görünüşdə batareyalar və klemmlər görünür.", "Şərti görünüşdə qapaq sağda, elektron lövhə soldadır."],
+    inside: ["Şərti kəsikdə yay və ştok görünür.", "Şərti daxili görünüşdə batareyalar və klemmlər görünür.", "Şərti görünüşdə qapaq sağda, elektron lövhə soldadır.", "Elektromaqnit və yaylı ştokun şərti görünüşü.","Kürə və oturacaqların şərti kəsiyi.","Membranlar və ötürmə mexanizminin şərti görünüşü."],
     keys: "Görünüşü dəyişmək üçün ox düymələrindən, miqyas üçün + və −, ilkin görünüş üçün Home düyməsindən istifadə edin.",
     details: ["Qaz təzyiq tənzimləyicisi", "Həcm korrektoru", "Həcm korrektoru", "Avtomatik bağlama klapanı", "Kürəvi klapan · DN65", "Membranlı qaz sayğacı"],
     conceptual: "ŞƏRTİ DAXİLİ GÖRÜNÜŞ",
@@ -50,7 +50,7 @@ const copy = {
       "Two flanged ends and a long black lever above the body.",
       "Two brass connections above an offset register with black and red wheels."
     ],
-    inside: ["Conceptual cutaway showing the spring and stem.", "Conceptual interior showing batteries and terminals.", "Conceptual view with the cover to the right of the circuit board."],
+    inside: ["Conceptual cutaway showing the spring and stem.", "Conceptual interior showing batteries and terminals.", "Conceptual view with the cover to the right of the circuit board.", "Conceptual view of the coil and spring-loaded stem.","Conceptual section showing the ball and seats inside the welded body.","Conceptual separation at the casing seam showing the diaphragms and linkage."],
     keys: "Use arrow keys to adjust the view, + and − to zoom, and Home to reset.",
     details: ["Gas pressure regulator", "Volume corrector", "Volume corrector", "Automatic shut-off valve", "Ball valve · DN65", "Diaphragm gas meter"],
     conceptual: "CONCEPTUAL INTERIOR",
@@ -70,7 +70,7 @@ const copy = {
       "İki flanşlı gövde ve üzerinde uzun siyah kol.",
       "Üstte iki pirinç bağlantı, önde siyah ve kırmızı tamburlu sayaç penceresi."
     ],
-    inside: ["Temsili kesitte yay ve mil görülüyor.", "Temsili iç görünümde piller ve klemensler görülüyor.", "Temsili görünümde kapak devre kartının sağında."],
+    inside: ["Temsili kesitte yay ve mil görülüyor.", "Temsili iç görünümde piller ve klemensler görülüyor.", "Temsili görünümde kapak devre kartının sağında.", "Bobin ve yaylı milin temsili görünümü.","Kaynaklı gövdenin kesitinde küre ve yataklar.","Diyaframlar ve bağlantı mekanizmasının temsili görünümü."],
     keys: "Görünümü ayarlamak için ok tuşlarını, yakınlaştırıp uzaklaştırmak için + ve −, sıfırlamak için Home tuşunu kullanın.",
     details: ["Gaz basınç regülatörü", "Hacim düzeltici", "Hacim düzeltici", "Otomatik kapatma vanası", "Küresel vana · DN65", "Diyaframlı gaz sayacı"],
     conceptual: "TEMSİLİ İÇ GÖRÜNÜM",
@@ -90,7 +90,7 @@ const copy = {
       "Два фланца и длинная чёрная рукоятка над корпусом.",
       "Два латунных патрубка над смещённым влево окошком счётчика с чёрными и красными барабанами."
     ],
-    inside: ["На схематическом разрезе видны пружина и шток.", "Внутри схематически показаны батареи и клеммы.", "На схеме крышка расположена справа от печатной платы."],
+    inside: ["На схематическом разрезе видны пружина и шток.", "Внутри схематически показаны батареи и клеммы.", "На схеме крышка расположена справа от печатной платы.", "Схематический вид катушки и штока с пружиной.","Разрез сварного корпуса с шаром и седлами.","Схема мембран и передаточного механизма."],
     keys: "Меняйте ракурс или положение стрелками, масштаб клавишами + и −. Home возвращает исходный вид.",
     details: ["Регулятор давления газа", "Корректор объёма", "Корректор объёма", "Автоматический запорный клапан", "Шаровой кран · DN65", "Мембранный счётчик газа"],
     conceptual: "СХЕМАТИЧНЫЙ РАЗРЕЗ",
@@ -110,7 +110,7 @@ const copy = {
       "ორი მილტუჩი და გრძელი შავი ბერკეტი კორპუსის ზემოთ.",
       "ზემოთ ორი ხრახნიანი შემაერთებელია, წინა მხარეს კი მარცხნივ გადაწეული სარკმელი შავი და წითელი დოლურებით."
     ],
-    inside: ["სქემატურ ჭრილში ჩანს ზამბარა და ღერო.", "შიდა ხედზე სქემატურად ნაჩვენებია ელემენტები და კონტაქტები.", "სქემაზე თავსახური ელექტრონული დაფის მარჯვნივაა."],
+    inside: ["სქემატურ ჭრილში ჩანს ზამბარა და ღერო.", "შიდა ხედზე სქემატურად ნაჩვენებია ელემენტები და კონტაქტები.", "სქემაზე თავსახური ელექტრონული დაფის მარჯვნივაა.", "კოჭისა და ზამბარიანი ღეროს სქემატური ხედი.","შედუღებული კორპუსის ჭრილში ჩანს ბურთულა და ბუდეები.","დიაფრაგმებისა და გადამცემი მექანიზმის სქემატური ხედი."],
     keys: "ხედის შესაცვლელად გამოიყენეთ ისრები, მასშტაბისთვის + და −, საწყის ხედზე დასაბრუნებლად Home.",
     details: ["გაზის წნევის რეგულატორი", "მოცულობის კორექტორი", "მოცულობის კორექტორი", "ავტომატური ჩამკეტი სარქველი", "ბურთულიანი სარქველი · DN65", "მემბრანული გაზის მრიცხველი"],
     conceptual: "სქემატური შიდა ხედი",
@@ -131,7 +131,7 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-let THREE, renderer, scene, camera, studio, loader, lastPose;
+let THREE, assemblies, renderer, scene, camera, studio, loader, lastPose;
 const view = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0 };
 let loaded = false;
 let scheduled = false;
@@ -139,12 +139,13 @@ let raf = 0;
 let progress = 0;
 let lastTriangles = 0;
 const frameTimes = [];
-// Film exteriors and independent interior illustrations are each fetched once.
+// The exterior stays mounted. Internal parts attach once, on first inspection.
 const groups = new Map();
 const pending = new Set();
 const failed = new Set();
-const hooks = new Map();
-const baseTransforms = new WeakMap();
+let lastFrame = 0;
+let returnFraming;
+let needsResize = false;
 
 let scrolling = false;
 let staticView = false;
@@ -171,46 +172,6 @@ function getProgress() {
   return clamp((window.scrollY - start) / travel);
 }
 
-function saveBase(object) {
-  if (!object) return null;
-  if (baseTransforms.has(object)) return baseTransforms.get(object);
-  baseTransforms.set(object, {
-    position: object.position.clone(),
-    rotation: object.rotation.clone(),
-    scale: object.scale.clone()
-  });
-  return baseTransforms.get(object);
-}
-
-function setTransform(object, { position, rotation, scale } = {}) {
-  if (!object) return;
-  const base = saveBase(object);
-  if (position) object.position.set(base.position.x + position[0], base.position.y + position[1], base.position.z + position[2]);
-  else object.position.copy(base.position);
-  if (rotation) object.rotation.set(base.rotation.x + rotation[0], base.rotation.y + rotation[1], base.rotation.z + rotation[2]);
-  else object.rotation.copy(base.rotation);
-  if (scale) object.scale.set(base.scale.x * scale[0], base.scale.y * scale[1], base.scale.z * scale[2]);
-  else object.scale.copy(base.scale);
-}
-
-function cacheHooks(root) {
-  // The glTF loader normalizes spaces in node names. Use the original names
-  // from the file so the conceptual internals only appear during the cutaway.
-  const parts = new Map(), sectionInternals = [];
-  root.traverse(object => {
-    const name = object.userData.name || object.name;
-    parts.set(name, object);
-    if (name.startsWith("ERG_SECTION ")) sectionInternals.push(object);
-  });
-  hooks.set(root.userData.chapterIndex, {
-    sectionAssembly: parts.get("ERG_SECTION_FRONT_ASSEMBLY"),
-    macbatHinge: parts.get("MACBAT_HINGE"),
-    ekCover: parts.get("EK280_COVER"),
-    ekFasteners: Array.from({ length: 4 }, (_, i) => parts.get("EK280 cover fastener " + (i + 1))),
-    sectionInternals
-  });
-}
-
 function setLabel(index) {
   const chapter = chapters[index];
   if (!chapter) return;
@@ -220,7 +181,12 @@ function setLabel(index) {
   $("#caption-detail").textContent = localized.details[index];
   chapterButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   timeline.setAttribute("aria-valuetext", chapter.title);
-  if (index !== activeChapter) centerView();
+  if (index !== activeChapter) {
+    centerView();
+    const previous = groups.get(chapters[activeChapter]?.file)?.userData.rig;
+    if (previous) { previous.fraction = 0; previous.setOpen?.(0); }
+    lastFrame = 0;
+  }
   activeChapter = index;
   syncInterior();
   if (nearGallery && (!loaded || staticView)) showStill();
@@ -253,9 +219,12 @@ function sampleSurfaces(root) {
     if (!mesh.isMesh) return;
     const positions = mesh.geometry.attributes.position;
     const points = [];
-    const step = Math.max(1, Math.floor(positions.count / 1200));
-    for (let i = 0; i < positions.count; i += step) {
-      points.push(new THREE.Vector3().fromBufferAttribute(positions, i));
+    // A partition shares attributes with adjacent solids. Only its indexed
+    // vertices participate in framing when the lid swings away.
+    const indices = [...new Set(mesh.geometry.index.array)];
+    const step = Math.max(1, Math.floor(indices.length / 1500));
+    for (let i = 0; i < indices.length; i += step) {
+      points.push(new THREE.Vector3().fromBufferAttribute(positions, indices[i]));
     }
     samples.push({ mesh, points });
   });
@@ -299,34 +268,85 @@ function frameModel(holder, open, azimuth, elevation) {
   camera.near = Math.max(0.1, distance - near - 0.5);
   camera.far = distance - back + 0.5;
   camera.lookAt(center);
-  camera.zoom = view.zoom;
+  let zoom = view.zoom, panX = view.x, panY = view.y;
+  if (returnFraming) {
+    const k=1-smooth(0,420,performance.now()-returnFraming.start);
+    if (!k || zoom !== 1) returnFraming=null;
+    else {
+      zoom += k * (returnFraming.zoom-1);
+      panX += k * returnFraming.x;
+      panY += k * returnFraming.y;
+      invalidate();
+    }
+  }
+  camera.zoom = zoom;
   camera.updateProjectionMatrix();
   // Pan in image space to let a close-up reach the edges of a model.
-  camera.projectionMatrix.elements[8] = -view.x;
-  camera.projectionMatrix.elements[9] = -view.y;
+  camera.projectionMatrix.elements[8] = -panX;
+  camera.projectionMatrix.elements[9] = -panY;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   return studio.render(scene, camera, floor, pose);
 }
 
-function animateChapter(holder, index, local) {
-  const h = hooks.get(index);
-  const open = showingInterior() ? smooth(.32, .54, local) * (1 - smooth(.78, .94, local)) : 0;
-  if (open && index === 0) {
-    h.sectionInternals.forEach(object => { object.visible = open > .035; });
-    setTransform(h.sectionAssembly, { position: [.96 * open, 0, .28 * open] });
-  } else if (open && index === 1) {
-    setTransform(h.macbatHinge, { rotation: [0, -2.70 * open, 0] });
-  } else if (open && index === 2) {
-    h.ekFasteners.forEach((object, i) => setTransform(object, {
-      position: [0, 0, (.045 + (i % 2) * .012) * open],
-      rotation: [0, Math.PI * 2.15 * open, 0]
-    }));
-    setTransform(h.ekCover, { position: [1.95 * open, 0, .34 * open], rotation: [0, -.20 * open, 0] });
+function aperture(local) {
+  return smooth(.14,.55,local)*(1-smooth(.70,1,local));
+}
+
+async function prepareMechanism(holder, index) {
+  const rig = holder.userData.rig;
+  rig.loading = true;
+  try {
+    let study;
+    if (index < 3) {
+      const file = chapters[index].file + "-interior";
+      const result = await loader.loadAsync("assets/3d/gallery/" + file + ".glb?v=film1");
+      study = result.scene.getObjectByName(chapters[index].key);
+      if (!study) throw new Error("Missing components for " + file);
+      studio.style(study, false);
+    }
+    assemblies.prepareOpening(rig,study);
+    rig.error = false;
+  } catch (error) {
+    rig.error = true;
+    console.warn("The exterior is available. Internal parts could not load.", error);
+  } finally {
+    rig.loading = false;
+    if (index === activeChapter) invalidate();
   }
-  const angle = chapters[index].angle + Math.sin(local * Math.PI * 2) * (index < 3 ? 0.16 : 0.41);
-  const yaw = angle * (1 - open * 0.81) + view.yaw;
-  const pitch = clamp(chapters[index].pitch - open * 0.11 + view.pitch, 0.05, 1.12);
-  return frameModel(holder, open, yaw, pitch);
+}
+
+function animateChapter(holder,index,local) {
+  const rig=holder.userData.rig;
+  const target=aperture(local);
+  if (target && !rig.setOpen && !rig.loading && !rig.error) prepareMechanism(holder,index);
+  const busy=Boolean(target && rig.loading);
+  const retry=Boolean(target && rig.error);
+  if (shell.getAttribute("aria-busy")!==String(busy)) shell.setAttribute("aria-busy",String(busy));
+  const retryButton = $("#retry-model");
+  if (retryButton.hidden === retry) retryButton.hidden = !retry;
+  const message = busy ? t("Loading 3D models") : "";
+  if (status.textContent !== message) status.textContent=message;
+  const now=performance.now();
+  if (rig.setOpen && rig.fraction !== target) {
+    const dt = lastFrame ? Math.min(95,now-lastFrame) : 0;
+    const step=dt / (rig.parts.door ? 1680 : 1460);
+    rig.fraction += clamp(target-rig.fraction,-step,step);
+    if (Math.abs(target-rig.fraction)<.00001) rig.fraction=target;
+    rig.setOpen(rig.fraction);
+    if (rig.fraction !== target) {
+      lastFrame=now;
+      previewMovement();
+    } else lastFrame=0;
+  } else lastFrame=0;
+  if (needsResize) applySize();
+  const open=rig.fraction;
+  const mix=smooth(0,1,open);
+  const closed = chapters[index];
+  const yaw=closed.angle + ([.43,-.035,.035,-.5,-.29,.34][index]-closed.angle)*mix + view.yaw;
+  const pitch=clamp(closed.pitch + ([.25,.12,.12,.255,.21,.23][index]-closed.pitch)*mix + view.pitch,.05,1.12);
+  stage.dataset.opening=open.toFixed(5);
+  stage.dataset.assembly=holder.uuid;
+  return frameModel(holder,open,yaw,pitch);
 }
 
 function updateScene() {
@@ -357,7 +377,7 @@ function renderAt(value) {
   const holder = groups.get(file);
   if (!holder) {
     // Keep the correct still under the caption during loading or a failed request.
-    if (!pending.has(file) && !failed.has(file)) loadModel(active, showingInterior(), file);
+    if (!pending.has(file) && !failed.has(file)) loadModel(active, file);
     showStill();
     return;
   }
@@ -373,7 +393,7 @@ function renderAt(value) {
   groups.forEach(group => { group.visible = group === holder; });
   const start = performance.now();
   lastTriangles = animateChapter(holder, active, local);
-  stage.dataset.model = file;
+  stage.dataset.model = file + (holder.userData.rig.fraction>0 ? "-interior" : "");
   frameTimes.push(performance.now()-start);
   if (frameTimes.length > 180) frameTimes.shift();
   stage.dataset.chapter = String(active + 1);
@@ -381,8 +401,8 @@ function renderAt(value) {
   stage.dataset.progress = progress.toFixed(6);
   stage.dataset.triangles = String(lastTriangles);
   stage.dataset.renderMs = (frameTimes.reduce((a,b)=>a+b,0)/frameTimes.length).toFixed(2);
-  stage.dataset.pose = JSON.stringify(holder.children[0].children
-    .filter(part => /COVER|HINGE|FRONT_ASSEMBLY/.test(part.name))
+  stage.dataset.pose = JSON.stringify(holder.userData.rig.root.children
+    .filter(part => /door|bonnet|hood|welded/.test(part.name))
     .map(part => ({ n: part.name, p: part.position.toArray(), r: part.rotation.toArray() })));
   if (firstFrame) {
     firstFrame = false;
@@ -417,15 +437,22 @@ function previewMovement() {
 }
 
 function resize() {
+  needsResize = true;
+  invalidate();
+}
+
+// Resizing the drawing buffer clears it. Do it in the same frame as the
+// next draw so the viewport never flashes empty as inspection settles.
+function applySize() {
+  needsResize = false;
   if (!renderer || !camera) return;
   if (canvas.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
   const width = canvas.clientWidth, height = canvas.clientHeight;
   const stillPixels = viewer.closest("dialog") && !navigator.connection?.saveData ? 2000000 : 1400000;
-  const limit = Math.sqrt((moving ? 280000 : stillPixels) / (width * height));
+  const limit = Math.sqrt((moving ? (drag ? 280000 : 510000) : stillPixels) / (width * height));
   const ratio = moving && drag?.touch ? 1 : clamp(window.devicePixelRatio || 1, 1.25, 2);
   renderer.setDrawingBufferSize(width, height, Math.min(ratio, limit));
   camera.aspect = width / height;
-  invalidate();
 }
 
 async function boot() {
@@ -436,15 +463,18 @@ async function boot() {
       alpha: true, antialias: false, preserveDrawingBuffer: true
     });
     if (!context) return usePosters();
-    const [library, { GLTFLoader }, { createStudio }] = await Promise.all([
+    const [library, { GLTFLoader }, { createStudio }, mechanics] = await Promise.all([
       import("three"),
       import("three/addons/loaders/GLTFLoader.js"),
-      import("./gallery/product-studio.js?v=20261217-studio2")
+      import("./gallery/product-studio.js?v=20261217-motion1"),
+      import("./gallery/assemblies.js?v=20261217-motion1")
     ]);
     THREE = library;
+    assemblies = mechanics;
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
     renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
+    renderer.localClippingEnabled = true;
     renderer.setClearColor(0x000000, 0);
     renderer.debug.onShaderError = () => { throw new Error("Unsupported rendering shader."); };
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -470,7 +500,12 @@ async function boot() {
       get triangles() { return lastTriangles; },
       get dpr() { return renderer.getPixelRatio(); },
       get progress() { return progress; },
-      get loaded() { return loaded && !staticView && stage.dataset.model === modelFile(); },
+      get loaded() {
+        const rig = groups.get(modelFile())?.userData.rig;
+        return Boolean(loaded && !staticView && rig && stage.dataset.model &&
+          Number(stage.dataset.chapter) === activeChapter+1 && !rig.loading &&
+          Math.abs(rig.fraction-aperture(progress*chapters.length-activeChapter))<.00001);
+      },
       setProgress(value) { goToProgress(value, true); },
       dispose() { clearTimeout(settleTimer); cancelAnimationFrame(raf); studio.dispose(); renderer.dispose(); }
     };
@@ -482,7 +517,7 @@ async function boot() {
 
 function modelFile() {
   const product = chapters[activeChapter];
-  return product.file + (showingInterior() ? "-interior" : "");
+  return product.file;
 }
 
 function setStillAccessibility(still) {
@@ -500,8 +535,8 @@ function setStillAccessibility(still) {
 }
 
 function showStill() {
-  const variant = showingInterior() ? "interior" : "chapter";
-  const src = "assets/3d/gallery/" + variant + "-" + (activeChapter + 1) + ".webp?v=film1";
+  const variant = showingInterior() && (staticView || failed.has(modelFile())) ? "opening" : "chapter";
+  const src = "assets/3d/gallery/" + variant + "-" + (activeChapter + 1) + ".webp?v=20261217-motion1";
   if (poster.getAttribute("src") !== src) poster.src = src;
   delete stage.dataset.model;
   poster.hidden = false;
@@ -514,7 +549,7 @@ function showStill() {
   updateControls();
 }
 
-async function loadModel(index, inside, file) {
+async function loadModel(index, file) {
   pending.add(file);
   try {
     const gltf = await loader.loadAsync("assets/3d/gallery/" + file + ".glb?v=film1");
@@ -528,17 +563,11 @@ async function loadModel(index, inside, file) {
     const size = bounds.getSize(new THREE.Vector3());
     // Retain the shared dequantization scale and offset of the film mesh.
     const fit = 2.95 / Math.max(size.x, size.y, size.z);
-    source.scale.multiplyScalar(fit);
-    source.position.sub(center).multiplyScalar(fit);
-    holder.add(source);
+    studio.styleExterior(source);
+    holder.userData.rig = assemblies.articulate(source,file,fit,center);
+    holder.add(holder.userData.rig.root);
     holder.visible = false;
-    if (inside) {
-      studio.style(source);
-      cacheHooks(holder);
-    } else {
-      studio.styleExterior(source);
-    }
-    holder.userData.samples = sampleSurfaces(source);
+    holder.userData.samples = sampleSurfaces(holder);
     scene.add(holder);
     groups.set(file, holder);
   } catch (error) {
@@ -622,11 +651,11 @@ const description = $("#model-description");
 
 function showingInterior() {
   const local = progress * chapters.length - activeChapter;
-  return activeChapter < 3 && local > .32 && local < .94;
+  return local > .14 && local < 1 - .000001;
 }
 
 function syncInterior() {
-  interior.hidden = activeChapter >= 3 || (!loaded && !staticView);
+  interior.hidden = !loaded && !staticView;
   const inside = showingInterior();
   const localized = languageCopy();
   const note = inside ? localized.conceptual : activeChapter === 3 ? localized.variant
@@ -635,11 +664,18 @@ function syncInterior() {
   if (caption.textContent !== note) caption.textContent = note;
   const text = (inside ? localized.inside : localized.outside)[activeChapter];
   if (description.textContent !== text) description.textContent = text;
+  const prompt = t(inside ? "Close model" : activeChapter >= 4 ? "Cutaway" : "Open model");
+  if (interior.title !== prompt) {
+    interior.title = prompt;
+    interior.setAttribute("aria-label",prompt);
+    interior.querySelector("span").textContent=prompt;
+  }
   const pressed = String(inside);
   if (interior.getAttribute("aria-pressed") !== pressed) interior.setAttribute("aria-pressed", pressed);
 }
 
 function centerView() {
+  returnFraming = null;
   Object.assign(view, { zoom: 1, yaw: 0, pitch: 0, x: 0, y: 0 });
   detail.setAttribute("aria-pressed", "false");
 }
@@ -668,7 +704,7 @@ function adjustView(action, dx = 0, dy = 0, touch = false) {
         [2.5, .67, .98], [2.1, -.15, .31], [2, .25, .48],
         [2.15, -.12, -.90], [2.3, 1.04, .74], [2.35, .63, -.51]
       ];
-      const interiorTargets = [[1.75, .40, -.42], [1.8, -.61, 0], [1.8, .61, 0]];
+      const interiorTargets = [[1.85,.19,-.24],[1.82,-.72,0],[1.82,.72,0],[1.95,0,.03],[2.25,.46,.43],[1.84,0,.13]];
       const [zoom, x, y] = (showingInterior() ? interiorTargets : exteriorTargets)[activeChapter];
       Object.assign(view, { zoom, x, y });
       detail.setAttribute("aria-pressed", "true");
@@ -749,9 +785,16 @@ function bindInspection() {
   }
   detail.addEventListener("click", () => adjustView("detail"));
   interior.addEventListener("click", () => {
-    centerView();
-    updateControls();
+    // Animate the assembly in place. Keep the user's inspection angle.
+    if (view.zoom > 1) {
+      if (!staticView) returnFraming={...view,start:performance.now()};
+      view.x = view.y = 0;
+      view.zoom = 1;
+      detail.setAttribute("aria-pressed","false");
+      updateControls();
+    }
     goToProgress((activeChapter + (showingInterior() ? .012 : .61)) / chapters.length);
+    syncInterior();
   });
   shell.addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -811,6 +854,8 @@ function initializeViewer() {
   });
   $("#retry-model").addEventListener("click", () => {
     failed.delete(modelFile());
+    const rig = groups.get(modelFile())?.userData.rig;
+    if (rig) rig.error = false;
     $("#retry-model").hidden = true;
     invalidate();
   });
